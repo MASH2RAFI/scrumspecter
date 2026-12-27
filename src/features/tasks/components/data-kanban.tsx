@@ -13,7 +13,7 @@ import { usePermissions } from "@/features/members/hooks/use-permissions";
 import { canSetStatus } from "@/features/members/permissions";
 import { useWorkspaceId } from "@/features/workspaces/hooks/use-workspace-id";
 
-import { DropBin } from "@/components/drop-bin";
+import { DropBin, isPointerOver } from "@/components/drop-bin";
 import { usePreferences } from "@/features/auth/hooks/use-preferences";
 import { cn } from "@/lib/utils";
 
@@ -78,8 +78,7 @@ export const Datakanban = ({
     useEffect(() => {
         if (!dragging) return;
         const onMove = (event: PointerEvent) => {
-            const box = binRef.current?.getBoundingClientRect();
-            const over = Boolean(box && event.clientX >= box.left && event.clientX <= box.right && event.clientY >= box.top && event.clientY <= box.bottom);
+            const over = isPointerOver(binRef.current, event);
             overBinRef.current = over;
             setOverBin(over);
         };

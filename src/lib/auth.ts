@@ -1,6 +1,6 @@
 import "server-only";
 
-import { createHash, randomBytes } from "crypto";
+import { createHash, randomBytes, timingSafeEqual } from "crypto";
 import { hash, verify } from "@node-rs/argon2";
 import { and, eq, gt } from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
@@ -31,7 +31,13 @@ export type SessionUser = {
     preferences: UserPreferences;
 };
 
-const hashToken = (token: string) => createHash("sha256").update(token).digest("hex");
+// Constant-time comparison; lengths are compared in bytes, as timingSafeEqual throws on unequal buffers
+export const sameSecret = (a: string, b: string) => {
+    const [left, right] = [Buffer.from(a), Buffer.from(b)];
+    return left.length === right.length && timingSafeEqual(left, right);
+};
+
+export const hashToken = (token: string) => createHash("sha256").update(token).digest("hex");
 
 // Every authenticated request validates its session, which costs a round trip to the Pi.
 // Cache hits per instance briefly; a logout handled by another instance takes effect

@@ -44,7 +44,7 @@ interface NoProjectsStateProps {
 
 export const NoProjectsState = ({ canCreate, onCreate }: NoProjectsStateProps) => (
     <div className="text-center py-12">
-        <div className="inline-flex items-center justify-center w-20 h-20 rounded-2xl bg-gradient-to-r from-muted/20 to-muted/10 mb-6">
+        <div className="inline-flex items-center justify-center w-20 h-20 rounded-2xl bg-linear-to-r/srgb from-muted/20 to-muted/10 mb-6">
             <TargetIcon className="h-10 w-10 text-muted-foreground" />
         </div>
         <h3 className="text-xl font-semibold mb-2">No Projects Yet</h3>

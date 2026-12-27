@@ -104,6 +104,7 @@ export function DataTable<TData, TValue>({
 
     const [columnFilters, setColumnFilters] = React.useState<ColumnFiltersState>([])
 
+    // eslint-disable-next-line react-hooks/incompatible-library -- TanStack Table has no compiler-safe API; skipping memoization here is fine
     const table = useReactTable({
         data,
         columns: allColumns,

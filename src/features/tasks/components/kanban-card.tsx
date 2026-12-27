@@ -32,7 +32,7 @@ export const KanbanCard = ({ task, compact }: KanbanCardProps) => {
         {/* @hello-pangea/dnd swallows the click that ends a drag, so this only fires on a real click */}
         <div onClick={() => open(task.$id)} className={cn(
             "cursor-pointer",
-            "bg-card p-2 sm:p-2.5 mb-1 sm:mb-1.5 rounded-xl shadow-soft space-unified-sm border border-border/70 transition-[box-shadow,transform] duration-300 ease-out hover:shadow-lift hover:-translate-y-0.5 border-l-4 touch-manipulation",
+            "bg-card p-2 sm:p-2.5 mb-1 sm:mb-1.5 rounded-xl shadow-soft space-unified-sm border border-border/70 transition-[box-shadow,transform,translate] duration-300 ease-out hover:shadow-lift hover:-translate-y-0.5 border-l-4 touch-manipulation",
             statusColorMap[task.status]
         )}>
             {/* Centred: the menu button is taller than a line of text, so top-aligning left the name above the star and dots */}

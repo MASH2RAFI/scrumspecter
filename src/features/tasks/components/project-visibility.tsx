@@ -42,7 +42,7 @@ export const ProjectVisibility = ({ workspaceId, setting = "hiddenProjects", pag
                         )}
                     >
                         <ProjectAvatar name={project.name} className={cn(compact && "size-4", isHidden && "opacity-50")} fallbackClassName={compact ? "text-[8px]" : undefined} />
-                        <span className={cn("max-w-[10rem] truncate", isHidden && "line-through")}>{project.name}</span>
+                        <span className={cn("max-w-40 truncate", isHidden && "line-through")}>{project.name}</span>
                         <button
                             type="button"
                             onClick={() => toggle(project.$id)}

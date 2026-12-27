@@ -5,7 +5,6 @@ net.createServer((client) => {
     const upstream = net.connect(target, "127.0.0.1");
     const client0 = client;
     const pipe = (from, to) => {
-        const queue = [];
         let closed = false;
         from.on("data", (chunk) => { if (process.env.LOG && from === client0) console.log(Date.now(), chunk.length); setTimeout(() => !closed && to.write(chunk), delay); });
         from.on("close", () => { closed = true; setTimeout(() => to.end(), delay); });

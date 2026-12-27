@@ -27,6 +27,10 @@ const app = new Hono().basePath("/api");
 
 app.onError((err, c) => {
     if (err instanceof HTTPException) return err.getResponse();
+    // A routine has one task per day: moving a second copy onto it is the user's mistake, not ours
+    if ((err.cause as { constraint?: string } | undefined)?.constraint === "tasks_routine_due_idx") {
+        return c.json({ error: "That routine already has a task on this day" }, 400);
+    }
     console.error(err);
     return c.json({ error: "Something went wrong" }, 500);
 });

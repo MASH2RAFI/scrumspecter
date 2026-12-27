@@ -1,7 +1,7 @@
 "use client";
 
 import { z } from "zod";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 
 import { Button } from "@/components/ui/button";
@@ -67,6 +67,7 @@ export const RoutineForm = ({ initialValues, isPending, onSubmit, onCancel, proj
     const { weekStart } = usePreferences();
     const orderedWeekdays = isoWeekdayOrder(weekStart).map((day) => WEEKDAYS.find((weekday) => weekday.value === day)!);
 
+    const startTime = useWatch({ control: form.control, name: "startTime" });
     const viewerTimeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
     // Keep an existing routine's zone so its time doesn't shift when edited from elsewhere
     // (an older routine without one has been running at UTC, so that is the zone its time is in)
@@ -142,7 +143,7 @@ export const RoutineForm = ({ initialValues, isPending, onSubmit, onCancel, proj
                         />
                         <div className="space-y-1">
                             <TaskTimeFields />
-                            {form.watch("startTime") && timeZone !== viewerTimeZone && (
+                            {startTime && timeZone !== viewerTimeZone && (
                                 <p className="text-xs text-muted-foreground">Time is in {timeZone}</p>
                             )}
                         </div>

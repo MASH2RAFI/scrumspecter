@@ -6,6 +6,13 @@ export class ApiError extends Error {
     }
 }
 
+// The server's `{ error }` message from a failed reply, or `fallback` when it has none
+// (a failed validation sends an object there, which is no message for a person)
+export const errorMessage = async (response: Response, fallback: string) => {
+    const error = ((await response.json().catch(() => null)) as { error?: unknown } | null)?.error;
+    return typeof error === "string" ? error : fallback;
+};
+
 export const isClientError = (error: unknown) =>
     error instanceof ApiError && error.status >= 400 && error.status < 500;
 

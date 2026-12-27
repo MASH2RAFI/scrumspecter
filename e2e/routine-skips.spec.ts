@@ -144,3 +144,69 @@ test("skipped days stay with their own routine: editing one workspace's routine 
         expect(theirs.routineId).not.toBe(mine.routineId);
     }
 });
+
+// The other ways a routine task leaves its day: the table's bulk bar, and approving a member's request
+const setupDaily = async (baseURL: string, label: string) => {
+    const admin = await registerUser(baseURL, `${label} Admin`);
+    const workspace = await createWorkspace(admin.api, `${label} WS`);
+    const project = await createProject(admin.api, workspace.$id, `${label} project`, 14);
+    const [me] = await getMembers(admin.api, workspace.$id);
+    const made = await admin.api.post("/api/routines", {
+        data: { workspaceId: workspace.$id, name: "Daily", projectId: project.$id, assigneeIds: [me.$id], weekdays: [1, 2, 3, 4, 5, 6, 7] },
+    });
+    const routineId = (await made.json()).data.$id as string;
+    const rows = await sql<{ id: string; due_date: Date }>("select id, due_date from tasks where routine_id = $1 and due_date > now() order by due_date limit 3", [routineId]);
+    const onDay = async (due: Date) => Number((await sql<{ n: string }>("select count(*) as n from tasks where routine_id = $1 and due_date = $2", [routineId, due]))[0].n);
+    const runCron = async () => expect((await admin.api.get("/api/cron/routines", { headers: { authorization: `Bearer ${CRON_SECRET}` } })).status()).toBe(200);
+    return { admin, workspace, rows, onDay, runCron };
+};
+const dayLater = (due: Date) => new Date(due.getTime() + 36 * 3_600_000);
+
+test("bulk delete and bulk date change remember the routine days they leave", async ({ baseURL }) => {
+    test.setTimeout(120_000);
+    const { admin, rows: [deleted, moved], onDay, runCron } = await setupDaily(baseURL!, "Bulk");
+    const bulk = async (ids: string[], changes: object) => {
+        const res = await admin.api.post("/api/tasks/bulk-edit", { data: { ids, changes } });
+        expect(res.status(), await res.text()).toBe(200);
+    };
+    await bulk([deleted.id], { delete: true });
+    await bulk([moved.id], { dueDate: dayLater(moved.due_date).toISOString() });
+    await runCron();
+    expect(await onDay(deleted.due_date)).toBe(0);
+    expect(await onDay(moved.due_date)).toBe(0);
+    expect(await onDay(dayLater(moved.due_date))).toBe(1);
+});
+
+test("moving a routine task back forgets the skip; two copies cannot share a day", async ({ baseURL }) => {
+    test.setTimeout(120_000);
+    const { admin, rows: [first, second] } = await setupDaily(baseURL!, "Back");
+    const skips = async () => Number((await sql<{ n: string }>("select count(*) as n from routine_skips s join tasks t using (routine_id) where t.id = $1", [first.id]))[0].n);
+    const move = (ids: string[], due: Date) => admin.api.post("/api/tasks/bulk-edit", { data: { ids, changes: { dueDate: due.toISOString() } } });
+    expect((await move([first.id], dayLater(first.due_date))).status()).toBe(200);
+    expect(await skips()).toBe(1);
+    expect((await move([first.id], first.due_date)).status()).toBe(200);
+    expect(await skips()).toBe(0);
+    const clash = await move([first.id, second.id], dayLater(first.due_date));
+    expect(clash.status(), await clash.text()).toBe(400);
+});
+
+test("approving a delete or a date change remembers the routine day", async ({ baseURL }) => {
+    test.setTimeout(120_000);
+    const { admin, workspace, rows: [deleted, moved], onDay, runCron } = await setupDaily(baseURL!, "Asked");
+    const member = await registerUser(baseURL!, "Asking Ali");
+    expect((await member.api.post(`/api/workspaces/${workspace.$id}/join`, { data: { code: workspace.inviteCode } })).status()).toBe(200);
+    for (const data of [
+        { kind: "delete", taskId: deleted.id },
+        { kind: "update", taskId: moved.id, changes: { dueDate: dayLater(moved.due_date).toISOString() } },
+    ]) {
+        const asked = await member.api.post("/api/change-requests", { data });
+        expect(asked.status(), await asked.text()).toBe(200);
+        const { $id } = (await asked.json()).data as { $id: string };
+        const approved = await admin.api.post(`/api/change-requests/${$id}/approve`, { data: {} });
+        expect(approved.status(), await approved.text()).toBe(200);
+    }
+    await runCron();
+    expect(await onDay(deleted.due_date)).toBe(0);
+    expect(await onDay(moved.due_date)).toBe(0);
+    expect(await onDay(dayLater(moved.due_date))).toBe(1);
+});

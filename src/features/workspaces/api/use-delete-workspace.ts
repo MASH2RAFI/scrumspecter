@@ -18,10 +18,9 @@ export const useDeleteWorkspace = () => {
             }
             return await response.json();
         },
-        onSuccess: ({ data }) => {
+        onSuccess: () => {
             toast.success("Workspace deleted successfully");
             queryClient.invalidateQueries({ queryKey: ["workspaces"] });
-            queryClient.invalidateQueries({ queryKey: ["workspaces", data.$id] });
         },
         onError: () => {
             toast.error("Failed to delete workspace");

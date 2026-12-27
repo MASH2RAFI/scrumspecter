@@ -3,6 +3,7 @@ import { InferRequestType, InferResponseType } from "hono";
 import { toast } from "sonner";
 
 import { client } from "@/lib/rpc";
+import { errorMessage } from "@/lib/api-error";
 
 type ResponseType = InferResponseType<typeof client.api.workspaces[":workspaceId"]["join"]["$post"], 200>;
 type RequestType = InferRequestType<typeof client.api.workspaces[":workspaceId"]["join"]["$post"]>;
@@ -15,15 +16,13 @@ export const useJoinWorkspace = () => {
             const response = await client.api.workspaces[":workspaceId"]["join"]["$post"]({ param, json });
             if (!response.ok) {
                 // e.g. "This invite link has expired", "Already a member"
-                const body = await response.json().catch(() => ({})) as { error?: string };
-                throw new Error(body.error ?? "Failed to join workspace");
+                throw new Error(await errorMessage(response, "Failed to join workspace"));
             }
             return await response.json();
         },
-        onSuccess: ({ data }) => {
+        onSuccess: () => {
             toast.success("Joined Workspace Successfully");
             queryClient.invalidateQueries({ queryKey: ["workspaces"] });
-            queryClient.invalidateQueries({ queryKey: ["workspaces", data.$id] });
         },
         onError: (error) => {
             toast.error(error.message);

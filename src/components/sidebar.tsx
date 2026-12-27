@@ -47,7 +47,7 @@ export const Sidebar = () => {
             </div>
             {/* Everything below that line scrolls. The scrollbar sits in the right-hand padding,
                 so the rows keep the width the folded (icon-only) layout depends on. */}
-            <div className="scrollbar-on-hover -mr-4 min-h-0 flex-1 overflow-y-auto overflow-x-hidden pr-1 [scrollbar-gutter:stable]">
+            <div className="scrollbar-on-hover -mr-4 min-h-0 flex-1 overflow-y-auto overflow-x-hidden pr-1 scrollbar-gutter-stable">
                 <div className="flex min-h-full flex-col pb-5 pt-6">
                     <div className="space-y-6">
                         <Navigation />

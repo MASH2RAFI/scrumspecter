@@ -39,7 +39,6 @@ for (let run = 0; run < RUNS; run++) {
     await page.getByText("Overdue").first().waitFor({ state: "visible", timeout: 60_000 });
     const visible = Date.now() - start;
     if (!MOBILE) await page.getByText("Demo Studio").first().waitFor({ state: "visible" });
-    const settled = Date.now();
     await page.waitForLoadState("networkidle");
     const idle = Date.now() - start;
     const paint = MOBILE ? await page.evaluate(() => new Promise((resolve) => {

@@ -15,7 +15,7 @@ import {
     SettingsCard,
     SettingsHeader,
 } from "@/features/workspaces/components/settings-sections";
-import { addDaysDDMMYYYY, convertDDMMYYYYToYYYYMMDD, convertYYYYMMDDToDDMMYYYY, formatDateDDMMYYYY, sprintLengthInDays } from "@/lib/sprint-utils";
+import { addDaysDDMMYYYY, convertDDMMYYYYToYYYYMMDD, convertYYYYMMDDToDDMMYYYY, formatDateDDMMYYYY, sprintLengthInDays, ISO_DAY } from "@/lib/sprint-utils";
 
 import { Project } from "../types";
 import { projectFormSchema } from "../schemas";
@@ -34,7 +34,7 @@ interface EditProjectFormProps {
 // Older rows were saved as DD/MM/YYYY by this form; accept both
 const toFormDate = (value?: string | null) => {
     if (!value) return "";
-    return /^\d{4}-\d{2}-\d{2}$/.test(value) ? convertYYYYMMDDToDDMMYYYY(value) : value;
+    return ISO_DAY.test(value) ? convertYYYYMMDDToDDMMYYYY(value) : value;
 };
 
 export const EditProjectForm = ({ onCancel, initialValues }: EditProjectFormProps) => {

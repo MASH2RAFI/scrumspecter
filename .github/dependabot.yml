@@ -9,6 +9,24 @@ updates:
         update-types:
           - minor
           - patch
+    # Held back on purpose; drop an entry when migrating to that version
+    ignore:
+      - dependency-name: typescript
+        versions: [">=7"]
+      - dependency-name: hono
+        versions: [">=5"]
+      - dependency-name: motion
+        versions: [">=15"]
+      - dependency-name: date-holidays
+        versions: [">=4"]
+      - dependency-name: "@tanstack/react-table"
+        versions: [">=9"]
+      - dependency-name: "@vercel/functions"
+        versions: [">=4"]
+      - dependency-name: "@electric-sql/pglite"
+        versions: [">=0.6"]
+      - dependency-name: "@electric-sql/pglite-socket"
+        versions: [">=0.3"]
 
   - package-ecosystem: github-actions
     directory: /

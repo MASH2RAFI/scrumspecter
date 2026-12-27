@@ -2,7 +2,7 @@ import animate from "tailwindcss-animate";
 import type { Config } from "tailwindcss";
 
 const config: Config = {
-    darkMode: ["class"],
+    darkMode: "class",
     content: [
     "./src/pages/**/*.{js,ts,jsx,tsx,mdx}",
     "./src/components/**/*.{js,ts,jsx,tsx,mdx}",
@@ -77,6 +77,10 @@ const config: Config = {
   			// Quick start, long gentle settle: every transition in the app uses it
   			out: 'cubic-bezier(0.22, 1, 0.36, 1)'
   		},
+  		// tailwindcss-animate under Tailwind 4 does not inherit the line above
+  		animationTimingFunction: {
+  			out: 'cubic-bezier(0.22, 1, 0.36, 1)'
+  		},
       animation: {
         'fade-in': 'fadeIn 0.5s ease-in-out',
         'slide-up': 'slideUp 0.3s ease-out',
@@ -99,12 +103,5 @@ const config: Config = {
   	}
   },
   plugins: [animate],
-  // Performance optimizations
-  future: {
-    hoverOnlyWhenSupported: true,
-  },
-  experimental: {
-    optimizeUniversalDefaults: true,
-  },
 };
 export default config;

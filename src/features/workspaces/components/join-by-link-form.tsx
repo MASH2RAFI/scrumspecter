@@ -8,6 +8,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { errorMessage } from "@/lib/api-error";
 
 // The workspace id and code in an invite link: …/workspaces/{workspaceId}/join/{inviteCode}
 export const parseInviteLink = (link: string) => {
@@ -42,10 +43,9 @@ export const JoinByLinkForm = ({ onCancel, onJoined }: { onCancel?: () => void; 
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({ code: invite.code }),
             });
-            const body = await response.json().catch(() => ({}));
             if (!response.ok) {
                 // The server says why: wrong code, expired, used up, already a member
-                toast.error(body.error ?? "Couldn't join that workspace");
+                toast.error(await errorMessage(response, "Couldn't join that workspace"));
                 return;
             }
             toast.success("Joined the workspace");
@@ -53,6 +53,7 @@ export const JoinByLinkForm = ({ onCancel, onJoined }: { onCancel?: () => void; 
             setLink("");
             onJoined?.();
             // Joined either way; without the id in the reply, "/" goes to the latest workspace
+            const body = await response.json().catch(() => ({}));
             const joinedId: unknown = body?.data?.$id;
             router.push(typeof joinedId === "string" ? `/workspaces/${joinedId}` : "/");
         } catch {

@@ -1,6 +1,6 @@
 import { Hono } from "hono";
-import { timingSafeEqual } from "crypto";
 
+import { sameSecret } from "@/lib/auth";
 import { generateRoutineTasks } from "@/lib/routines";
 import { runReminders } from "@/lib/reminders";
 import { moveOverdueToBacklog } from "@/lib/overdue";
@@ -9,12 +9,7 @@ import { deleteStaleRows } from "@/lib/cleanup";
 // Vercel Cron calls this with "Authorization: Bearer $CRON_SECRET"
 const isAuthorized = (header: string | undefined) => {
     const secret = process.env.CRON_SECRET;
-    if (!secret || !header) {
-        return false;
-    }
-    const expected = Buffer.from(`Bearer ${secret}`);
-    const actual = Buffer.from(header);
-    return expected.length === actual.length && timingSafeEqual(expected, actual);
+    return Boolean(secret && header) && sameSecret(`Bearer ${secret}`, header!);
 };
 
 const app = new Hono()

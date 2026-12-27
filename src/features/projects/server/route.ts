@@ -16,8 +16,7 @@ import { createProjectFormSchema, updateProjectFormSchema } from "../schemas";
 import { Project } from "../types";
 import { idString } from "@/lib/limits";
 import { assertRoom } from "@/lib/volume-caps";
-
-const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
+import { ISO_DAY } from "@/lib/sprint-utils";
 
 const toProject = (project: typeof projects.$inferSelect) => toDoc(project) as Project;
 
@@ -57,10 +56,6 @@ const app = new Hono()
         zValidator("query", z.object({ workspaceId: idString })),
         async (c) => {
             const { workspaceId } = c.req.valid("query");
-
-            if (!workspaceId) {
-                return c.json({ error: "Missing workspaceId" }, 400);
-            }
 
             // Rows are only returned once membership is confirmed
             const [member, rows] = await Promise.all([

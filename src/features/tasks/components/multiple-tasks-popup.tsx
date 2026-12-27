@@ -74,7 +74,7 @@ export const MultipleTasksPopup = ({ tasks, date, isOpen, onClose, position }: M
             role="dialog"
             aria-label={`Tasks on ${formatDate(date)}`}
             className={cn(
-                "fixed z-50 bg-card border border-border rounded-lg shadow-xl backdrop-blur-sm",
+                "fixed z-50 bg-card border border-border rounded-lg shadow-xl backdrop-blur-xs",
                 isMobile ? "mobile-popup" : ""
             )}
             style={isMobile ? {} : {

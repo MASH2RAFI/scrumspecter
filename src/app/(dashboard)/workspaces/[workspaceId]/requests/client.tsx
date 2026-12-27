@@ -108,7 +108,7 @@ const RequestCard = ({ request, current, lookup, canReview, isMine, dragProps }:
                         {rows.map((row) => (
                             <div key={row.label} className="contents">
                                 <dt className="text-muted-foreground">{row.label}</dt>
-                                <dd className="min-w-0 break-words">
+                                <dd className="min-w-0 wrap-break-word">
                                     {row.before !== undefined && (
                                         <><span className="text-muted-foreground line-through">{row.before}</span>{" → "}</>
                                     )}

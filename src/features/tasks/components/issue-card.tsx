@@ -85,12 +85,12 @@ export const IssueCard = ({ task, variant, compact, draggable, onDragStart, onDr
             className={cn(
                 // min-h-0 overrides the global 44px touch-target rule for [role=button]
                 "issue-card w-full min-w-0 min-h-0 overflow-hidden rounded border border-border/70 border-l-[3px] bg-card text-card-foreground text-left",
-                "hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                "hover:bg-accent focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring",
                 onOpen && "cursor-pointer",
                 draggable && "cursor-grab active:cursor-grabbing",
                 statusBar[task.status],
                 variant === "block" && "h-full",
-                variant === "panel" && "shadow-sm",
+                variant === "panel" && "shadow-xs",
             )}
         >
             {/* The colored edge shows the status; this says it */}

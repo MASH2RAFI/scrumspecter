@@ -54,11 +54,11 @@ export const KanbanColumnHeader = ({
                 <h2 className="text-xs sm:text-sm font-medium text-foreground truncate">
                     {snakeCaseToTitleCase(board)}
                 </h2>
-                <div className="size-4 sm:size-5 flex items-center justify-center rounded-md bg-muted text-[10px] sm:text-xs text-muted-foreground font-medium flex-shrink-0"> 
+                <div className="size-4 sm:size-5 flex items-center justify-center rounded-md bg-muted text-[10px] sm:text-xs text-muted-foreground font-medium shrink-0"> 
                  {taskCount} 
                 </div>
                 {storyPoints > 0 && (
-                    <span className="text-[10px] sm:text-xs text-muted-foreground flex-shrink-0" title="Story points in this column">
+                    <span className="text-[10px] sm:text-xs text-muted-foreground shrink-0" title="Story points in this column">
                         {storyPoints} pts
                     </span>
                 )}
@@ -70,7 +70,7 @@ export const KanbanColumnHeader = ({
                     variant="ghost" 
                     size="icon" 
                     aria-label={`Add a task to ${snakeCaseToTitleCase(board)}`}
-                    className="size-6 sm:size-5 min-h-[44px] sm:min-h-[32px] min-w-[44px] sm:min-w-[32px] flex-shrink-0"
+                    className="size-6 sm:size-5 min-h-[44px] sm:min-h-[32px] min-w-[44px] sm:min-w-[32px] shrink-0"
                 >
                     <PlusIcon className="size-3 sm:size-4 text-muted-foreground" />
                 </Button>

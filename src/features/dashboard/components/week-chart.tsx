@@ -97,8 +97,8 @@ export const WeekChart = ({ tasks, memberId, weekStart }: { tasks: Task[]; membe
                                                 animate={{ scaleY: 1 }}
                                                 transition={{ duration: 0.8, delay: 0.1 + i * 0.05, ease: EASE }}
                                             >
-                                                {day.open > 0 && <div className="rounded-t-md bg-[var(--ramp-mid)]" style={{ height: scale(day.open) }} />}
-                                                {day.done > 0 && <div className={cn("bg-[var(--ramp-high)]", day.open > 0 ? "" : "rounded-t-md")} style={{ height: scale(day.done) }} />}
+                                                {day.open > 0 && <div className="rounded-t-md bg-(--ramp-mid)" style={{ height: scale(day.open) }} />}
+                                                {day.done > 0 && <div className={cn("bg-(--ramp-high)", day.open > 0 ? "" : "rounded-t-md")} style={{ height: scale(day.done) }} />}
                                             </m.div>
                                         </div>
                                         <span className={cn("text-xs", day.today ? "font-bold text-foreground" : "text-muted-foreground")}>{day.label}</span>
@@ -107,8 +107,8 @@ export const WeekChart = ({ tasks, memberId, weekStart }: { tasks: Task[]; membe
                             })}
                         </div>
                         <div className="flex items-center gap-4 text-xs text-muted-foreground" aria-hidden>
-                            <span className="flex items-center gap-1.5"><span className="size-2.5 rounded-sm bg-[var(--ramp-high)]" />Done</span>
-                            <span className="flex items-center gap-1.5"><span className="size-2.5 rounded-sm bg-[var(--ramp-mid)]" />Open</span>
+                            <span className="flex items-center gap-1.5"><span className="size-2.5 rounded-sm bg-(--ramp-high)" />Done</span>
+                            <span className="flex items-center gap-1.5"><span className="size-2.5 rounded-sm bg-(--ramp-mid)" />Open</span>
                         </div>
                         <table className="sr-only">
                             <caption>Tasks due each day this week</caption>

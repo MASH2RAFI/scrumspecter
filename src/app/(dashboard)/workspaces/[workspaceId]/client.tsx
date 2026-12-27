@@ -21,7 +21,7 @@ import { useGetTaskSummary, useGetTasks } from "@/features/tasks/api/use-get-tas
 import { homeTaskParams } from "@/features/workspaces/home-requests";
 import { Task } from "@/features/tasks/types";
 import { useWorkspaceId } from "@/features/workspaces/hooks/use-workspace-id";
-import { calculateVelocity, formatDateDDMMYYYY, sprintLengthInDays } from "@/lib/sprint-utils";
+import { calculateVelocity, formatDateDDMMYYYY, getSprintSummary } from "@/lib/sprint-utils";
 import { AlertTriangleIcon, CalendarIcon, ClockIcon, ListChecksIcon, PlusIcon } from "lucide-react";
 import { useCurrent } from "@/features/auth/api/use-current";
 import { usePreferences } from "@/features/auth/hooks/use-preferences";
@@ -36,21 +36,6 @@ import { useTaskFilter } from "@/features/tasks/hooks/use-saved-filters";
 import { STATUS_CHIPS } from "@/features/tasks/components/data-filters";
 import type { TaskFilter } from "@/features/auth/preferences";
 import type { Member } from "@/features/members/types";
-
-// Sprint dates are calendar days (YYYY-MM-DD), so compare them without timezones
-const getSprintSummary = (startDate: string, endDate: string) => {
-    const today = formatDateDDMMYYYY(new Date());
-    const start = formatDateDDMMYYYY(startDate);
-    const end = formatDateDDMMYYYY(endDate);
-    const totalDays = sprintLengthInDays(start, end);
-    const untilStart = sprintLengthInDays(today, start) - 1;
-    const daysLeft = sprintLengthInDays(today, end);
-    const plural = (n: number) => `${n} day${n === 1 ? "" : "s"}`;
-
-    if (untilStart > 0) return `Starts in ${plural(untilStart)} • ${plural(totalDays)} sprint`;
-    if (daysLeft < 1) return `Sprint ended • ${plural(totalDays)} sprint`;
-    return `${plural(daysLeft)} left • ${plural(totalDays)} sprint`;
-};
 
 // One project's totals from the server (GET /api/tasks/summary)
 type ProjectStats = { projectId: string; tasks: number; doneTasks: number; points: number; donePoints: number; overdue: number };

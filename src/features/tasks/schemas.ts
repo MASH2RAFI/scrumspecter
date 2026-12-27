@@ -4,6 +4,10 @@ import { idString, MAX_DESCRIPTION, MAX_ID, MAX_TITLE } from "@/lib/limits";
 
 import { TaskStatus } from "./types";
 
+// undefined = leave unchanged, null = clear, string = set
+export const toStartAt = (startAt: string | null | undefined) =>
+    startAt === undefined ? undefined : startAt === null ? null : new Date(startAt);
+
 export const createTaskSchema = z.object({
     name: z.string().trim().min(1, "Required").max(MAX_TITLE, `At most ${MAX_TITLE} characters`),
     status: z.nativeEnum(TaskStatus, { error: "Required" }),

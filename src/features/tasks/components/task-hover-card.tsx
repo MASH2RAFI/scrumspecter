@@ -50,7 +50,7 @@ export const TaskHoverCard = ({ task, children }: { task: Task; children: ReactE
                     onOpenAutoFocus={(event) => event.preventDefault()}
                     onCloseAutoFocus={(event) => event.preventDefault()}
                 >
-                    <p className="font-medium break-words">{task.name}</p>
+                    <p className="font-medium wrap-break-word">{task.name}</p>
                     <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
                         <Badge variant={task.status}>{snakeCaseToTitleCase(task.status)}</Badge>
                         <span>{task.storyPoints} {task.storyPoints === 1 ? "point" : "points"}</span>
@@ -58,7 +58,7 @@ export const TaskHoverCard = ({ task, children }: { task: Task; children: ReactE
                     </div>
                     <p className="text-xs text-muted-foreground">{task.project?.name ?? "No project"} · {people || "Unassigned"}</p>
                     {task.description && (
-                        <p className="line-clamp-6 whitespace-pre-wrap break-words text-xs">{task.description}</p>
+                        <p className="line-clamp-6 whitespace-pre-wrap wrap-break-word text-xs">{task.description}</p>
                     )}
                 </PopoverContent>
             </Popover>

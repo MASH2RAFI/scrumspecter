@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 
 import { client } from "@/lib/rpc";
+import { errorMessage } from "@/lib/api-error";
 
 type ResponseType = InferResponseType<typeof client.api.members["leave-workspace"]["$post"], 200>;
 type RequestType = InferRequestType<typeof client.api.members["leave-workspace"]["$post"]>;
@@ -16,8 +17,7 @@ export const useLeaveWorkspace = () => {
         mutationFn: async ({ json }) => {
             const response = await client.api.members["leave-workspace"]["$post"]({ json });
             if (!response.ok) {
-                const errorData = await response.json() as { error: string };
-                throw new Error(errorData.error || "Failed to leave workspace");
+                throw new Error(await errorMessage(response, "Failed to leave workspace"));
             }
             return await response.json();
         },

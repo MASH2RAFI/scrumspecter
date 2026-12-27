@@ -5,7 +5,7 @@ import { and, eq, gte, isNotNull, lt, ne, sql } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { members, notifications, projects, tasks, users, workspaces } from "@/lib/db/schema";
 import { pushToUser } from "@/lib/push";
-import { isValidTimeZone, localDate, zonedTimeToUtc } from "@/lib/time-zone";
+import { localDate, zonedTimeToUtc } from "@/lib/time-zone";
 import { resolvePreferences } from "@/features/auth/preferences";
 import { TaskStatus } from "@/features/tasks/types";
 import { taskEnd } from "@/lib/overdue";
@@ -70,7 +70,7 @@ export const runReminders = async (now = new Date()) => {
 
     for (const { task, projectName, userId, preferences, dayEnd } of rows) {
         const prefs = resolvePreferences(preferences);
-        const timeZone = isValidTimeZone(prefs.timeZone) ? prefs.timeZone : "Asia/Dhaka";
+        const { timeZone } = prefs;
         const hour12 = prefs.timeFormat === "12h";
         const dueDate = localDate(task.dueDate!, timeZone);
         const url = `/workspaces/${task.workspaceId}?task=${task.id}`;

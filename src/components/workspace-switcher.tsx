@@ -23,7 +23,6 @@ import { WorkspaceAvatar } from "./workspace-avatar";
 import { useRouter } from "next/navigation";
 import { useWorkspaceId } from "@/features/workspaces/hooks/use-workspace-id";
 import { useCreateWorkspaceModal } from "@/features/workspaces/hooks/use-create-workspace-modal";
-import { useJoinWorkspaceModal } from "@/hooks/use-join-workspace-modal";
 import { JoinWorkspaceModal } from "./join-workspace-modal";
 import { Loading } from "@/components/page-skeletons";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -32,7 +31,7 @@ export const WorkspaceSwitcher = () => {
     const workspaceId = useWorkspaceId();
     const router = useRouter();
     const { open } = useCreateWorkspaceModal();
-    const { open: openJoinModal, isOpen: isJoinModalOpen, close: closeJoinModal } = useJoinWorkspaceModal();
+    const [isJoinModalOpen, setJoinModalOpen] = useState(false);
     const { data: workspaces, isLoading, error } = useGetWorkspaces();
     const { setMenuOpen } = useSidebar();
     // Controlled, so "New workspace" at the bottom of the list can close it
@@ -54,7 +53,7 @@ export const WorkspaceSwitcher = () => {
                 <p className="text-xs uppercase font-medium text-muted-foreground">Workspaces</p>
                 <div className="flex items-center gap-2">
                     <UserPlus
-                        onClick={openJoinModal}
+                        onClick={() => setJoinModalOpen(true)}
                         className="size-5 text-muted-foreground cursor-pointer hover:text-primary transition-colors"
                     />
                 </div>
@@ -110,7 +109,7 @@ export const WorkspaceSwitcher = () => {
 
             <JoinWorkspaceModal
                 isOpen={isJoinModalOpen}
-                onClose={closeJoinModal}
+                onClose={() => setJoinModalOpen(false)}
             />
         </div>
     );

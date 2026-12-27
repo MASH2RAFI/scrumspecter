@@ -150,7 +150,7 @@ const RoutineChip = ({ routine, span, projectName, memberName, onSelect, compact
             title={`${routine.name}${time ? ` · ${time}` : ""} · ${projectName(routine.projectId)} · ${memberName(routine.assigneeIds)}${routine.active ? "" : " · Paused"}`}
             style={style}
             className={cn(
-                "overflow-hidden rounded border-l-2 border-primary bg-card px-1.5 py-1 text-left text-xs shadow-sm min-h-0 min-w-0",
+                "overflow-hidden rounded border-l-2 border-primary bg-card px-1.5 py-1 text-left text-xs shadow-xs min-h-0 min-w-0",
                 onSelect && "hover:bg-accent",
                 !routine.active && "opacity-50 border-muted-foreground",
                 className,
@@ -284,7 +284,7 @@ const WeekGrid = ({ routines, projectName, memberName, onSelect }: RoutineWeekPr
 
 // Phones: one block per day, routines in time order
 const WeekList = ({ routines, projectName, memberName, onSelect }: RoutineWeekProps) => {
-    const { weekStart } = usePreferences();
+    const { weekStart, timeFormat } = usePreferences();
     const today = new Date().getDay() || 7;
     const runs = routines.flatMap((routine) => occurrencesOf(routine, DEFAULT_WORK_DAY));
 
@@ -308,9 +308,9 @@ const WeekList = ({ routines, projectName, memberName, onSelect }: RoutineWeekPr
                         {running.map(({ routine, start, end }) => (
                             <div key={`${routine.$id}-${start}`} className="flex items-center gap-2">
                                 {routine.startTime && (
-                                    <span className="flex w-24 shrink-0 items-center gap-1 text-[11px] text-muted-foreground">
+                                    <span className="flex w-28 shrink-0 items-center gap-1 text-[11px] text-muted-foreground">
                                         <ClockIcon className="size-3" />
-                                        {clockLabel(start, false)}
+                                        {clockLabel(start, timeFormat === "12h")}
                                         {routine.durationMinutes ? ` · ${formatDuration(routine.durationMinutes)}` : ""}
                                     </span>
                                 )}

@@ -12,7 +12,7 @@ import { canEditDescription, canEditWork, canReview, canSetStatus } from "@/feat
 import { MemberRole } from "@/features/members/types";
 import { requireMember, requireRole } from "@/features/members/utils";
 import { Project } from "@/features/projects/types";
-import { bulkEditSchema, createTaskSchema, restoreTasksSchema } from "../schemas";
+import { bulkEditSchema, createTaskSchema, restoreTasksSchema, toStartAt } from "../schemas";
 import { baseFilters, countTasks, savedFilters, taskFacets, toListDoc, toTaskDoc, hiddenRoutineCount, listQuerySchema, orderFor, routineRule, selectTasks, taskSummary } from "./task-list";
 import { PopulatedAssignee, TaskStatus } from "../types";
 import { idString } from "@/lib/limits";
@@ -69,10 +69,6 @@ const withAssignees = (task: typeof tasks.$inferSelect, people: Map<string, Popu
     const assignees = task.assigneeIds.flatMap((id) => people.get(id) ?? []);
     return { assignees, assignee: assignees[0] ?? null };
 };
-
-// undefined = leave unchanged, null = clear, string = set
-const toStartAt = (startAt: string | null | undefined) =>
-    startAt === undefined ? undefined : startAt === null ? null : new Date(startAt);
 
 const app = new Hono()
     .patch(
@@ -150,6 +146,8 @@ const app = new Hono()
             const task = await db.transaction(async (tx) => {
                 if (movedOff) await skipRoutineDays([existingTask], tx);
                 const [updated] = await tx.update(tasks).set(updateData).where(eq(tasks.id, taskId)).returning();
+                // Moved back (Undo): the day it returns to is covered again
+                if (movedOff) await unskipRoutineDays([updated], tx);
                 return updated;
             });
 
@@ -363,14 +361,10 @@ const app = new Hono()
                 return member;
             }
 
-            if (!project) {
-                return c.json({ error: "Project not found" }, 404);
-            }
-
             return c.json({
                 data: {
                     ...toTaskDoc(task),
-                    project: toDoc(project) as Project,
+                    project: project ? toDoc(project) as Project : null,
                     ...withAssignees(task, await loadAssignees([task])),
                 },
             });
@@ -404,7 +398,10 @@ const app = new Hono()
             }
 
             if ("delete" in changes) {
-                await db.delete(tasks).where(and(inArray(tasks.id, ids), eq(tasks.workspaceId, workspaceId)));
+                await db.transaction(async (tx) => skipRoutineDays(
+                    await tx.delete(tasks).where(and(inArray(tasks.id, ids), eq(tasks.workspaceId, workspaceId))).returning(),
+                    tx,
+                ));
                 return c.json({ data: { previous: selected.map(toTaskDoc), deleted: true } });
             }
 
@@ -422,7 +419,13 @@ const app = new Hono()
                 return c.json({ error: "Nothing to change" }, 400);
             }
 
-            await db.update(tasks).set(set).where(and(inArray(tasks.id, ids), eq(tasks.workspaceId, workspaceId)));
+            const { dueDate } = set;
+            const movedOff = dueDate === undefined ? [] : selected.filter((task) => dueDate?.getTime() !== task.dueDate?.getTime());
+            await db.transaction(async (tx) => {
+                await skipRoutineDays(movedOff, tx);
+                const updated = await tx.update(tasks).set(set).where(and(inArray(tasks.id, ids), eq(tasks.workspaceId, workspaceId))).returning();
+                if (movedOff.length) await unskipRoutineDays(updated, tx);
+            });
             return c.json({ data: { previous: selected.map(toTaskDoc), deleted: false } });
         }
     )
@@ -517,11 +520,7 @@ const app = new Hono()
                 return c.json({ error: "All tasks must belong to the same workspace" }, 400);
             }
 
-            const workspaceId = workspaceIds.values().next().value;
-
-            if (!workspaceId) {
-                return c.json({ error: "Workspace ID is required" }, 400);
-            }
+            const workspaceId = tasksToUpdate[0].workspaceId;
 
             const member = await requireMember(c, workspaceId);
             if (member instanceof Response) {

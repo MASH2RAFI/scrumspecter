@@ -178,6 +178,8 @@ test("project eyes: a quick second click is not undone by the first save's reply
     await page.getByRole("button", { name: "Hide Beta from Routines" }).click();
     // The first reply has arrived (1 s), the second has not (3 s): Beta stays hidden
     // (sampled throughout: the wrong state is shown for under a second)
+    // The click itself takes a moment to draw: wait for that, well before the first reply
+    await expect(page.getByRole("button", { name: "Show Beta in Routines" })).toBeVisible({ timeout: 500 });
     for (let i = 0; i < 20; i++) {
         expect(await page.getByRole("button", { name: /Beta (from|in) Routines/ }).getAttribute("aria-label")).toBe("Show Beta in Routines");
         await page.waitForTimeout(100);

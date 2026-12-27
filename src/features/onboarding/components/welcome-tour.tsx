@@ -190,7 +190,7 @@ export const WelcomeTour = () => {
     const position = placeCard(target, cardWidth, cardHeight);
 
     return createPortal(
-        <div className="fixed inset-0 z-[100]" data-testid="welcome-tour">
+        <div className="fixed inset-0 z-100" data-testid="welcome-tour">
             {target ? (
                 // The dimmed page with a hole over the target
                 <div

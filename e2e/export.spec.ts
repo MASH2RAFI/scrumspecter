@@ -183,6 +183,9 @@ test("calendar subscribe link: private, my tasks only, resettable", async ({ bas
 
     // A wrong key, or someone else's user id with this key, is a plain 404
     expect((await anon.get(first.replace(/[^/]+\.ics$/, "wrong-key.ics"))).status()).toBe(404);
+    // Same number of characters but more bytes: still a 404, not a 500
+    const nonAscii = encodeURIComponent("é".repeat(first.split("/").pop()!.length - ".ics".length));
+    expect((await anon.get(first.replace(/[^/]+\.ics$/, `${nonAscii}.ics`))).status()).toBe(404);
     const memberLink = await link(member);
     expect((await anon.get(memberLink.replace(/\/feed\/[^/]+\//, `/feed/${first.split("/")[4]}/`))).status()).toBe(404);
 

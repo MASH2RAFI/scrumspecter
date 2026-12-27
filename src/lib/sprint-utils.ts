@@ -8,7 +8,13 @@
  */
 export const DEFAULT_SPRINT_DURATION = 14;
 
-const DATE_ONLY = /^\d{4}-\d{2}-\d{2}$/;
+export const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
+
+// A YYYY-MM-DD calendar day, n days later
+export const addDays = (isoDay: string, n: number) => {
+    const [year, month, day] = isoDay.split("-").map(Number);
+    return new Date(Date.UTC(year, month - 1, day + n)).toISOString().slice(0, 10);
+};
 
 /**
  * Format to DD/MM/YYYY. A YYYY-MM-DD string is a calendar date and is formatted as-is
@@ -16,7 +22,7 @@ const DATE_ONLY = /^\d{4}-\d{2}-\d{2}$/;
  * timezones); anything else is an instant shown in the viewer's local timezone.
  */
 export const formatDateDDMMYYYY = (date: Date | string): string => {
-    if (typeof date === 'string' && DATE_ONLY.test(date)) {
+    if (typeof date === 'string' && ISO_DAY.test(date)) {
         return convertYYYYMMDDToDDMMYYYY(date);
     }
     const d = new Date(date);
@@ -70,6 +76,21 @@ export const convertDDMMYYYYToDate = (dateString: string): Date => {
     return new Date(parseInt(year), parseInt(month) - 1, parseInt(day));
 };
 
+// Sprint dates are calendar days (YYYY-MM-DD), so compare them without timezones
+export const getSprintSummary = (startDate: string, endDate: string) => {
+    const today = formatDateDDMMYYYY(new Date());
+    const start = formatDateDDMMYYYY(startDate);
+    const end = formatDateDDMMYYYY(endDate);
+    const totalDays = sprintLengthInDays(start, end);
+    const untilStart = sprintLengthInDays(today, start) - 1;
+    const daysLeft = sprintLengthInDays(today, end);
+    const plural = (n: number) => `${n} day${n === 1 ? "" : "s"}`;
+
+    if (untilStart > 0) return `Starts in ${plural(untilStart)} • ${plural(totalDays)} sprint`;
+    if (daysLeft < 1) return `Sprint ended • ${plural(totalDays)} sprint`;
+    return `${plural(daysLeft)} left • ${plural(totalDays)} sprint`;
+};
+
 type PointedTask = {
     projectId: string | null;
     status: string;
@@ -110,8 +131,6 @@ export const calculateAverageVelocity = (velocities: number[]): number =>
     velocities.length > 0
         ? Math.round(velocities.reduce((sum, v) => sum + v, 0) / velocities.length)
         : 0;
-
-const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
 
 // A YYYY-MM-DD calendar day as a day number (timezone-free)
 const isoDayNumber = (iso: string) => {

@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { useQueryClient } from "@tanstack/react-query";
 
 import { client } from "@/lib/rpc";
+import { errorMessage } from "@/lib/api-error";
 
 const VAPID_PUBLIC_KEY = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY ?? "";
 
@@ -103,7 +104,7 @@ export const usePush = () => {
             if (!response.ok) {
                 // Not saved (for example the limit of devices): don't stay subscribed in this browser, or it would say "on" and get nothing
                 await subscription.unsubscribe().catch(() => undefined);
-                throw new Error((await response.json().catch(() => null) as { error?: string } | null)?.error ?? "Couldn't save this device");
+                throw new Error(await errorMessage(response, "Couldn't save this device"));
             }
             setState("on");
             setEndpoint(address);

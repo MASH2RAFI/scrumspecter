@@ -62,7 +62,7 @@ export const TaskDescription = ({ task }: TaskDescriptionProps) => {
                     </Button>
                 </div>
             ) :(
-                <div className="break-words whitespace-pre-wrap overflow-hidden lg:h-[50vh] overflow-y-auto"> 
+                <div className="wrap-break-word whitespace-pre-wrap overflow-hidden lg:h-[50vh] overflow-y-auto"> 
                     {task.description || (
                         <span className="text-muted-foreground">
                             No description set

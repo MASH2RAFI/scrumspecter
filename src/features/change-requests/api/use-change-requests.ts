@@ -2,7 +2,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { z } from "zod";
 
-import { ApiError } from "@/lib/api-error";
+import { ApiError, errorMessage } from "@/lib/api-error";
 import { client } from "@/lib/rpc";
 import { useAppQuery } from "@/lib/use-app-query";
 
@@ -10,8 +10,7 @@ import { createChangeRequestSchema } from "../schemas";
 import { ChangeRequest } from "../types";
 
 const readError = async (response: Response, fallback: string) => {
-    const body = await response.json().catch(() => ({})) as { error?: string };
-    return new ApiError(body.error ?? fallback, response.status);
+    return new ApiError(await errorMessage(response, fallback), response.status);
 };
 
 export const useGetChangeRequests = ({ workspaceId }: { workspaceId: string }) =>

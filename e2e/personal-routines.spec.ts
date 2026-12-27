@@ -64,6 +64,20 @@ test("personal tasks: create, filter, hidden projects, move in and out of a proj
     expect((await list("&projectId=none")).map((task) => task.name)).toContain("Dentist");
 });
 
+test("a personal task opens on its own, with no project", async ({ page, baseURL }) => {
+    const created = await admin.api.post("/api/tasks", { data: { workspaceId, name: "Passport", status: "TODO", assigneeIds: [memberId] } });
+    const { $id } = (await created.json()).data as { $id: string };
+    const res = await admin.api.get(`/api/tasks/${$id}`);
+    expect(res.status(), await res.text()).toBe(200);
+    expect((await res.json()).data).toMatchObject({ name: "Passport", projectId: null, project: null });
+
+    await signInBrowser(page, admin, baseURL!);
+    await page.goto(`/workspaces/${workspaceId}/tasks/${$id}`, { timeout: 90_000 });
+    await expect(page.getByText("Passport").first()).toBeVisible();
+    await expect(page.getByRole("button", { name: "Delete Task" })).toBeVisible();
+    await expect(page.getByText("Task not found")).toHaveCount(0);
+});
+
 test("bulk input: no project: means personal", async () => {
     const res = await admin.api.post(`/api/workspaces/${workspaceId}/bulk`, {
         data: { script: `task add "Gym" due:tomorrow\nroutine add "Read" days:mon,thu`, apply: true },

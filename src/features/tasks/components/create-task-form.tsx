@@ -63,14 +63,12 @@ type FieldName = keyof FormValues;
 const REQUIRED_FIELDS: FieldName[] = ["name", "status", "projectId", "assigneeIds", "storyPoints", "dueDate"];
 
 interface FieldState {
-    hasError: boolean;
     isEmpty: boolean;
     isValid: boolean;
 }
 
-const fieldStateClassName = ({ hasError, isEmpty, isValid }: FieldState) => cn(
-    hasError && "border-destructive focus:border-destructive focus:ring-destructive/20",
-    isEmpty && !hasError && "border-amber-400 focus:border-amber-400 focus:ring-amber-400/20",
+const fieldStateClassName = ({ isEmpty, isValid }: FieldState) => cn(
+    isEmpty && "border-amber-400 focus:border-amber-400 focus:ring-amber-400/20",
     isValid && "border-green-500 focus:border-green-500 focus:ring-green-500/20"
 );
 
@@ -78,8 +76,7 @@ const RequiredLabel = ({ state, children }: { state: FieldState, children: React
     <FormLabel className="flex items-center gap-2">
         {children}
         <span className="text-destructive">*</span>
-        {state.hasError && <AlertCircle className="h-4 w-4 text-destructive" />}
-        {state.isEmpty && !state.hasError && <AlertCircle className="h-4 w-4 text-amber-500" />}
+        {state.isEmpty && <AlertCircle className="h-4 w-4 text-amber-500" />}
         {state.isValid && <CheckCircle2 className="h-4 w-4 text-green-600" />}
     </FormLabel>
 );
@@ -94,7 +91,6 @@ interface CreateTaskFormProps extends TaskFormOptionsProps {
 
 export const CreateTaskForm = ({ onCancel, projectOptions, memberOptions, defaultStatus, defaultStart, defaultDuration }: CreateTaskFormProps) => {
     const workspaceId = useWorkspaceId();
-    const [submitAttempted, setSubmitAttempted] = useState(false);
 
     const { mutate, isPending: isCreating, error: mutationError } = useCreateTask();
     // Assignees and reviewers propose the task; an admin or supervisor approves it
@@ -131,8 +127,6 @@ export const CreateTaskForm = ({ onCancel, projectOptions, memberOptions, defaul
 
     // handleSubmit only calls this once validation has passed
     const onSubmit = (values: FormValues) => {
-        setSubmitAttempted(true);
-
         const { startTime, durationMinutes, dueDate, ...picked } = values;
         const rest = { ...picked, projectId: toProjectId(picked.projectId) };
         const timed = Boolean(startTime);
@@ -152,10 +146,8 @@ export const CreateTaskForm = ({ onCancel, projectOptions, memberOptions, defaul
                 onSuccess: () => {
                     form.reset();
                     setRequestNote("");
-                    setSubmitAttempted(false);
                     onCancel?.();
                 },
-                onError: () => setSubmitAttempted(false),
             });
             return;
         }
@@ -168,12 +160,8 @@ export const CreateTaskForm = ({ onCancel, projectOptions, memberOptions, defaul
         } }, {
             onSuccess: () => {
                 form.reset();
-                setSubmitAttempted(false);
                 onCancel?.();
             },
-            onError: () => {
-                setSubmitAttempted(false);
-            }
         });
     };
 
@@ -188,7 +176,6 @@ export const CreateTaskForm = ({ onCancel, projectOptions, memberOptions, defaul
         const isEmpty = isFieldEmpty(fieldName);
         const { isDirty } = form.formState;
         return {
-            hasError: submitAttempted && (hasFieldError || isEmpty),
             isEmpty: trackEmpty && REQUIRED_FIELDS.includes(fieldName) && isEmpty && isDirty,
             isValid: !hasFieldError && !isEmpty && isDirty,
         };
@@ -238,24 +225,7 @@ export const CreateTaskForm = ({ onCancel, projectOptions, memberOptions, defaul
                             </div>
                         )}
 
-                        {submitAttempted && Object.keys(form.formState.errors).length > 0 && (
-                            <div className="mb-4 p-3 bg-destructive/10 border border-destructive/20 rounded-md">
-                                <div className="flex items-center gap-2 text-destructive mb-2">
-                                    <AlertCircle className="h-4 w-4" />
-                                    <span className="text-sm font-medium">Please fix the following errors:</span>
-                                </div>
-                                <ul className="text-sm text-destructive space-y-1">
-                                    {Object.entries(form.formState.errors).map(([field, error]) => (
-                                        <li key={field} className="flex items-center gap-2">
-                                            <span className="w-1 h-1 bg-destructive rounded-full"></span>
-                                            {error?.message}
-                                        </li>
-                                    ))}
-                                </ul>
-                            </div>
-                        )}
-
-                        {!submitAttempted && getFormCompletion() < 100 && (
+                        {getFormCompletion() < 100 && (
                             <div className="mb-4 rounded-xl border border-primary/20 bg-accent p-3">
                                 <div className="flex items-center gap-2 text-accent-foreground">
                                     <AlertCircle className="h-4 w-4" />
@@ -303,7 +273,6 @@ export const CreateTaskForm = ({ onCancel, projectOptions, memberOptions, defaul
                                                     onChange={field.onChange}
                                                     placeholder="Select due date"
                                                     presets
-                                                    hasError={state.hasError}
                                                     size="lg"
                                                 />
                                             </FormControl>
@@ -443,18 +412,6 @@ export const CreateTaskForm = ({ onCancel, projectOptions, memberOptions, defaul
 
                         <TaskFormFooter onCancel={onCancel} isPending={isPending}>
                             <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
-                                {submitAttempted && isFormReady() && (
-                                    <div className="flex items-center gap-2 text-green-600 text-sm">
-                                        <CheckCircle2 className="h-4 w-4" />
-                                        <span>Ready to create</span>
-                                    </div>
-                                )}
-                                {submitAttempted && !isFormReady() && (
-                                    <div className="flex items-center gap-2 text-amber-600 text-sm">
-                                        <AlertCircle className="h-4 w-4" />
-                                        <span>Complete required fields</span>
-                                    </div>
-                                )}
                                 <Button
                                     type="submit"
                                     size="lg"

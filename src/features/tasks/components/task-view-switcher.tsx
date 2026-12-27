@@ -23,7 +23,6 @@ import { useCallback, useMemo, useState } from "react";
 import type { SortingState } from "@tanstack/react-table";
 import Link from "next/link";
 import { usePreferences } from "@/features/auth/hooks/use-preferences";
-import type { UserPreferences } from "@/features/auth/preferences";
 import { useBulkUpdateTasks } from "../api/use-bulk-update-tasks";
 import { LazyCalendar, LazyKanban } from "@/components/lazy-parts";
 import { useTaskPanel } from "../hooks/use-task-panel";
@@ -230,7 +229,7 @@ export const TaskViewSwitcher = ({ hideProjectFilter }: TaskViewSwitcherProps) =
                             <TabsTrigger
                                 key={value}
                                 value={value}
-                                className="h-8 min-w-0 gap-1.5 rounded-[5px] px-1.5 text-[13px] min-h-0 max-[359px]:px-1 max-[359px]:text-xs sm:px-3 sm:text-sm data-[state=active]:bg-background data-[state=active]:text-primary data-[state=active]:shadow-sm"
+                                className="h-8 min-w-0 gap-1.5 rounded-[5px] px-1.5 text-[13px] min-h-0 sm:px-3 sm:text-sm data-[state=active]:bg-background data-[state=active]:text-primary data-[state=active]:shadow-xs"
                             >
                                 {/* Phones: a third of the row is too narrow for "Calendar" and an icon */}
                                 <Icon className="hidden size-4 shrink-0 sm:block" />

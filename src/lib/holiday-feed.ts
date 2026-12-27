@@ -1,4 +1,5 @@
 import "server-only";
+import { addDays } from "@/lib/sprint-utils";
 
 // Live public holidays from Google's public holiday calendars (no API key). They follow each
 // government's announcements, e.g. Bangladesh's Eid holiday ranges, which the bundled
@@ -38,11 +39,6 @@ const unescapeText = (value: string) =>
 
 const toIsoDate = (yyyymmdd: string) => `${yyyymmdd.slice(0, 4)}-${yyyymmdd.slice(4, 6)}-${yyyymmdd.slice(6, 8)}`;
 
-const nextDay = (date: string) => {
-    const [year, month, day] = date.split("-").map(Number);
-    return new Date(Date.UTC(year, month - 1, day + 1)).toISOString().slice(0, 10);
-};
-
 // Public holidays from an iCalendar feed: all-day events whose description says "Public holiday"
 // (Google marks the rest "Observance"). Multi-day events cover each of their days.
 export const parseHolidayFeed = (ics: string): FeedHoliday[] => {
@@ -58,9 +54,9 @@ export const parseHolidayFeed = (ics: string): FeedHoliday[] => {
         if (!start || !/^\d{8}$/.test(start) || !summary || !description.startsWith("Public holiday")) continue;
 
         const end = field("DTEND");
-        const last = end && /^\d{8}$/.test(end) ? toIsoDate(end) : nextDay(toIsoDate(start));
+        const last = end && /^\d{8}$/.test(end) ? toIsoDate(end) : addDays(toIsoDate(start), 1);
         // DTEND is exclusive; cap runaway ranges
-        for (let date = toIsoDate(start), days = 0; date < last && days < 31; date = nextDay(date), days++) {
+        for (let date = toIsoDate(start), days = 0; date < last && days < 31; date = addDays(date, 1), days++) {
             holidays.push({ date, name: unescapeText(summary) });
         }
     }

@@ -21,7 +21,7 @@ export const useResetViewerInviteCode = () => {
         onSuccess: ({ data }) => {
             toast.success("Viewer link reset");
             queryClient.invalidateQueries({ queryKey: ["workspaces"] });
-            queryClient.invalidateQueries({ queryKey: ["workspaces", data.$id] });
+            queryClient.invalidateQueries({ queryKey: ["workspace", data.$id] });
         },
         onError: () => {
             toast.error("Failed to reset the viewer link");

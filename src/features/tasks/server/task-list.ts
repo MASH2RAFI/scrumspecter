@@ -9,9 +9,8 @@ import { members, projects, routines, stars, tasks, users, workspaces } from "@/
 import { toDoc } from "@/lib/db/types";
 
 import { Task, TaskStatus } from "../types";
-import { DEFAULT_DURATION_MINUTES } from "../task-time";
+import { DEFAULT_DAY_END, DEFAULT_DURATION_MINUTES } from "../task-time";
 import { idString } from "@/lib/limits";
-import { isValidTimeZone } from "@/lib/time-zone";
 
 // A task row as the API sends it (dates as ISO strings); also the shape /api/tasks/restore takes back
 // Lists carry only the start of a description (the hover card shows a few lines); the task's own
@@ -108,15 +107,17 @@ const list = (value: string | null | undefined) => (value ?? "").split(",").map(
 // day end to the stored instant is only right for dates stored as local midnight; routines store
 // noon UTC, so it ended them hours late.)
 export const endsAtSql = (timeZone: string, dayEnd: SQL) => {
-    const zone = isValidTimeZone(timeZone) ? timeZone : "Asia/Dhaka";
     return sql`case
         when ${tasks.startAt} is not null then ${tasks.startAt} + make_interval(mins => coalesce(${tasks.durationMinutes}, ${DEFAULT_DURATION_MINUTES}))
-        when ${tasks.dueDate} is not null then ((${tasks.dueDate} at time zone ${zone})::date + ${dayEnd}::interval) at time zone ${zone}
+        when ${tasks.dueDate} is not null then ((${tasks.dueDate} at time zone ${timeZone})::date + ${dayEnd}::interval) at time zone ${timeZone}
     end`;
 };
 
+// Inlined rather than bound, so the expression reads the same wherever it is repeated
+const fallbackDayEnd = sql.raw(`'${DEFAULT_DAY_END}'`);
+
 // Each task's own workspace's working-day end
-const workspaceDayEnd = sql`coalesce((select ${workspaces.workDayEnd} from ${workspaces} where ${workspaces.id} = ${tasks.workspaceId}), '18:00')`;
+const workspaceDayEnd = sql`coalesce((select ${workspaces.workDayEnd} from ${workspaces} where ${workspaces.id} = ${tasks.workspaceId}), ${fallbackDayEnd})`;
 
 export type SavedFilterQuery = Pick<ListQuery, "assignees" | "statuses" | "starred" | "overdue" | "excludeProjects">;
 
@@ -221,7 +222,7 @@ export const taskSummary = async (workspaceId: string, weekFrom: string, weekTo:
     const open = ne(tasks.status, TaskStatus.DONE);
     // The workspace's working-day end comes in the same statements (no extra round trip first)
     // (looked up once for the statement, not per task: it names the workspace itself)
-    const endsAt = endsAtSql(timeZone, sql`coalesce((select ${workspaces.workDayEnd} from ${workspaces} where ${workspaces.id} = ${workspaceId}), '18:00')`);
+    const endsAt = endsAtSql(timeZone, sql`coalesce((select ${workspaces.workDayEnd} from ${workspaces} where ${workspaces.id} = ${workspaceId}), ${fallbackDayEnd})`);
 
     const [totals, perProject, perMember] = await Promise.all([
         db.select({

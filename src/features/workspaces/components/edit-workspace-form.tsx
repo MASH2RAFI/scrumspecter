@@ -4,6 +4,7 @@ import { useState, type FormEvent, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { CopyIcon, RefreshCwIcon } from "lucide-react";
 import { toast } from "sonner";
+import { DEFAULT_DAY_END } from "@/features/tasks/task-time";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -38,7 +39,7 @@ const GeneralSettings = ({ workspace, isAdmin }: { workspace: Workspace; isAdmin
     const { mutate, isPending } = useUpdateWorkspace();
     const [name, setName] = useState(workspace.name);
     const [dayStart, setDayStart] = useState(workspace.workDayStart ?? "09:00");
-    const [dayEnd, setDayEnd] = useState(workspace.workDayEnd ?? "18:00");
+    const [dayEnd, setDayEnd] = useState(workspace.workDayEnd ?? DEFAULT_DAY_END);
     const hoursInvalid = dayStart >= dayEnd;
     const changed = name.trim() !== workspace.name || dayStart !== workspace.workDayStart || dayEnd !== workspace.workDayEnd;
 

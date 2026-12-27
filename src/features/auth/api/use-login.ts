@@ -8,6 +8,7 @@ import { clearPrimed, primeRequests } from "@/lib/batch-fetch";
 import { SERVER_DOWN_MESSAGE } from "@/lib/server-status";
 import { clearPersistedCache } from "@/lib/query-cache";
 import { homeRequestUrls, type HomePreferences } from "@/features/workspaces/home-requests";
+import { errorMessage } from "@/lib/api-error";
 
 // (a failed sign-in throws below, so a successful one is all that reaches onSuccess)
 type ResponseType = Extract<InferResponseType<typeof client.api.auth.login["$post"]>, { home: unknown }>;
@@ -24,8 +25,8 @@ export const useLogin = (next?: string | null) => {
             const response = await client.api.auth.login["$post"]({ json }).catch(() => { throw new Error(down); });
             if (response.status >= 500) throw new Error(down);
             if (!response.ok) {
-                const body = await response.json().catch(() => ({})) as { error?: string };
-                throw new Error(body.error === "Invalid credentials" ? "Wrong email or password" : body.error ?? "Login failed");
+                const message = await errorMessage(response, "Login failed");
+                throw new Error(message === "Invalid credentials" ? "Wrong email or password" : message);
             }
             return await response.json() as ResponseType;
         },

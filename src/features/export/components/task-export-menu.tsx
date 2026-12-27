@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 
 import { downloadFrom, toQuery } from "../download";
+import { errorMessage } from "@/lib/api-error";
 
 export type ExportFilters = {
     workspaceId: string;
@@ -64,8 +65,8 @@ export const TaskExportMenu = ({ filters, week, calendarRange }: {
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({ workspaceId: filters.workspaceId, reset }),
             });
-            const body = await response.json().catch(() => ({}));
-            if (!response.ok) throw new Error(body.error ?? "Couldn't make the calendar link");
+            if (!response.ok) throw new Error(await errorMessage(response, "Couldn't make the calendar link"));
+            const body = await response.json();
             await navigator.clipboard.writeText(body.data.url);
             toast.success(reset
                 ? "New calendar link copied. The old one no longer works."

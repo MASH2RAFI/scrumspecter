@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { client } from "@/lib/rpc";
 import { SERVER_DOWN_MESSAGE } from "@/lib/server-status";
 import { clearPersistedCache } from "@/lib/query-cache";
+import { errorMessage } from "@/lib/api-error";
 
 type ResponseType = InferResponseType<typeof client.api.auth.register["$post"]>;
 type RequestType = InferRequestType<typeof client.api.auth.register["$post"]>;
@@ -20,8 +21,7 @@ export const useRegister = (next?: string | null) => {
             const response = await client.api.auth.register["$post"]({ json }).catch(() => { throw new Error(SERVER_DOWN_MESSAGE); });
             if (response.status >= 500) throw new Error(SERVER_DOWN_MESSAGE);
             if (!response.ok) {
-                const body = await response.json().catch(() => ({})) as { error?: string };
-                throw new Error(body.error === "Invalid credentials" ? "Wrong email or password" : body.error ?? "Registration failed");
+                throw new Error(await errorMessage(response, "Registration failed"));
             }
             return await response.json();
         },

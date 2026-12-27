@@ -1,7 +1,5 @@
 import "server-only";
 
-import { timingSafeEqual } from "crypto";
-
 import { zValidator } from "@hono/zod-validator";
 import { Hono } from "hono";
 import { z } from "zod";
@@ -10,10 +8,11 @@ import { and, arrayContains, arrayOverlaps, asc, eq, gte, inArray, isNotNull, is
 import { db } from "@/lib/db";
 import { changeRequests, members, projects, routines, tasks, users, workspaceHolidays, workspaces } from "@/lib/db/schema";
 import { rateLimited } from "@/lib/rate-limit";
+import { addDays } from "@/lib/sprint-utils";
 import { localDate } from "@/lib/time-zone";
 import { sessionMiddleware } from "@/lib/session-middleware";
 import { VOLUME_CAPS } from "@/lib/volume-caps";
-import { ensureFeedKey, forgetCachedSessions } from "@/lib/auth";
+import { ensureFeedKey, forgetCachedSessions, sameSecret } from "@/lib/auth";
 import { idString, MAX_DESCRIPTION, MAX_TITLE } from "@/lib/limits";
 import { requireAdmin, requireMember } from "@/features/members/utils";
 import { resolvePreferences } from "@/features/auth/preferences";
@@ -35,11 +34,6 @@ const MINUTE = 60_000;
 // HH:MM (24-hour) of an instant in a time zone
 const localTime = (instant: Date, timeZone: string) =>
     new Intl.DateTimeFormat("en-GB", { timeZone, hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(instant);
-
-const nextDay = (date: string) => {
-    const [year, month, day] = date.split("-").map(Number);
-    return new Date(Date.UTC(year, month - 1, day + 1)).toISOString().slice(0, 10);
-};
 
 const attachment = (contentType: string, filename: string) => ({
     "Content-Type": contentType,
@@ -107,7 +101,7 @@ const calendarStream = (filters: SQL | undefined, timeZone: string) => {
         const day = localDate(task.dueDate!, timeZone);
         const when = task.startAt
             ? [`DTSTART:${icsUtc(task.startAt)}`, `DTEND:${icsUtc(new Date(task.startAt.getTime() + (task.durationMinutes ?? DEFAULT_DURATION_MINUTES) * MINUTE))}`]
-            : [`DTSTART;VALUE=DATE:${icsDate(day)}`, `DTEND;VALUE=DATE:${icsDate(nextDay(day))}`];
+            : [`DTSTART;VALUE=DATE:${icsDate(day)}`, `DTEND;VALUE=DATE:${icsDate(addDays(day, 1))}`];
         return [
             "BEGIN:VEVENT",
             `UID:${task.id}@scrumspecter`,
@@ -123,8 +117,6 @@ const calendarStream = (filters: SQL | undefined, timeZone: string) => {
 
 const FEED_DAYS_BACK = 30;
 const FEED_DAYS_AHEAD = 180;
-
-const sameSecret = (a: string, b: string) => a.length === b.length && timingSafeEqual(Buffer.from(a), Buffer.from(b));
 
 const app = new Hono()
     // Tasks as CSV or a calendar (.ics), with the same filters and scope as GET /api/tasks

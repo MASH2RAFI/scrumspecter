@@ -1,4 +1,5 @@
 import { CSV_BOM, csvRow } from "./format";
+import { errorMessage } from "@/lib/api-error";
 
 // Saves a blob as a file through a temporary link
 export const saveBlob = (blob: Blob, filename: string) => {
@@ -14,8 +15,7 @@ export const saveBlob = (blob: Blob, filename: string) => {
 export const downloadFrom = async (url: string, filename: string) => {
     const response = await fetch(url, { credentials: "same-origin" });
     if (!response.ok) {
-        const body = await response.json().catch(() => null) as { error?: string } | null;
-        throw new Error(body?.error ?? "Export failed");
+        throw new Error(await errorMessage(response, "Export failed"));
     }
     saveBlob(await response.blob(), filename);
 };

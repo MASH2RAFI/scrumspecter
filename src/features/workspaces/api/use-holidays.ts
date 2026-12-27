@@ -2,7 +2,7 @@ import { useAppQuery } from "@/lib/use-app-query";
 import { keepPreviousData, useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 
-import { ApiError } from "@/lib/api-error";
+import { ApiError, errorMessage } from "@/lib/api-error";
 import { client } from "@/lib/rpc";
 
 export type Holiday = {
@@ -57,9 +57,6 @@ export const useGetHolidayCountries = () =>
     });
 
 type HolidayChange = { date: string; name: string; kind: "custom" | "hidden" };
-
-const errorMessage = async (response: Response, fallback: string) =>
-    ((await response.json().catch(() => ({}))) as { error?: string }).error ?? fallback;
 
 // Holiday changes also add or remove routine tasks, so tasks are refreshed too
 const useHolidayMutation = <Input,>(request: (workspaceId: string, input: Input) => Promise<Response>, success: string) => {

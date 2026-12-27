@@ -12,7 +12,6 @@ interface SimpleDatePickerProps {
     placeholder?: string;
     disabled?: boolean;
     label?: string;
-    hasError?: boolean;
     size?: "sm" | "md" | "lg";
     // One-tap chips under the field: Today, Tomorrow, Next Mon, +1 week
     presets?: boolean;
@@ -40,7 +39,6 @@ export const SimpleDatePicker = ({
     placeholder = "Select date",
     disabled = false,
     label,
-    hasError = false,
     size = "md",
     presets = false,
 }: SimpleDatePickerProps) => {
@@ -122,12 +120,11 @@ export const SimpleDatePicker = ({
                         "text-sm ring-offset-background",
                         "file:border-0 file:bg-transparent file:text-sm file:font-medium",
                         "placeholder:text-muted-foreground",
-                        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+                        "focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
                         "disabled:cursor-not-allowed disabled:opacity-50",
                         "text-base", // Prevent zoom on iOS
                         // The native field and picker follow the app's theme
-                        "[color-scheme:light] dark:[color-scheme:dark]",
-                        hasError && "border-destructive focus-visible:ring-destructive",
+                        "scheme-light dark:scheme-dark",
                         // Size variants
                         size === "sm" && "h-8",
                         size === "md" && "h-10",

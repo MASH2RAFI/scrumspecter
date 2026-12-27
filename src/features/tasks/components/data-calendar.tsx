@@ -37,7 +37,7 @@ import { useWorkspaceId } from "@/features/workspaces/hooks/use-workspace-id";
 import { Task } from "../types";
 import { useUpdateTask } from "../api/use-update-task";
 import { useDeleteTask } from "../api/use-delete-task";
-import { DropBin, useDropBin } from "@/components/drop-bin";
+import { DropBin, isPointerOver, useDropBin } from "@/components/drop-bin";
 import { toastWithUndo } from "../api/undo";
 import { useCalendarPrefs } from "@/features/auth/hooks/use-calendar-prefs";
 import { useCreateTaskModal } from "../hooks/use-create-task-modal";
@@ -221,10 +221,7 @@ const ReadyCalendar = ({ data, onRangeChange, unscheduledTotal }: DataCalendarPr
     const beginGridDrag = (task: Task) => {
         const origin = { ...pointer.current };
         let moving = false;
-        const onBin = (event: PointerEvent) => {
-            const box = binRef.current?.getBoundingClientRect();
-            return Boolean(box && event.clientX >= box.left && event.clientX <= box.right && event.clientY >= box.top && event.clientY <= box.bottom);
-        };
+        const onBin = (event: PointerEvent) => isPointerOver(binRef.current, event);
         const onMove = (event: PointerEvent) => {
             if (!moving && Math.hypot(event.clientX - origin.x, event.clientY - origin.y) < 5) return;
             if (!moving) setGridDragging(true);
@@ -530,7 +527,7 @@ const ReadyCalendar = ({ data, onRangeChange, unscheduledTotal }: DataCalendarPr
                         onEventResize={moveTask}
                         // Typed as an accessor, but react-big-calendar calls it for the dragged event itself
                         dragFromOutsideItem={grid && draggedTask
-                            ? (() => ({ id: draggedTask.$id, title: draggedTask.name, start: new Date(), end: new Date(), task: draggedTask, allDay: false })) as unknown as () => keyof CalendarEvent
+                            ? (() => ({ id: draggedTask.$id, title: draggedTask.name, start: new Date(), end: new Date(), task: draggedTask, allDay: false })) as unknown as () => CalendarEvent
                             : undefined}
                         onDropFromOutside={grid ? scheduleFromOutside : undefined}
                         onSelectEvent={(event) => openTask(event.task.$id)}

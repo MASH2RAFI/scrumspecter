@@ -31,7 +31,7 @@ export const TaskStatusMenu = ({ task, align = "start" }: { task: Task; align?: 
                     type="button"
                     // Starts with the visible badge text, so voice control ("click Todo") finds it
                     aria-label={`${snakeCaseToTitleCase(task.status)}: change status of ${task.name}`}
-                    className="shrink-0 cursor-pointer rounded-md focus:outline-none focus-visible:ring-2 focus-visible:ring-ring min-h-0 min-w-0"
+                    className="shrink-0 cursor-pointer rounded-md focus:outline-hidden focus-visible:ring-2 focus-visible:ring-ring min-h-0 min-w-0"
                 >
                     {badge}
                 </button>

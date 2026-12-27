@@ -25,7 +25,7 @@ export const UserButton = () => {
     // Show loading state while fetching or if there's an error and we're retrying
     if (isLoading || (error && !user)) {
         return (
-            <div className="size-10 rounded-full flex items-center justify-center bg-muted border border-border min-w-[40px] min-h-[40px] shadow-sm">
+            <div className="size-10 rounded-full flex items-center justify-center bg-muted border border-border min-w-[40px] min-h-[40px] shadow-xs">
                 <Loader className="size-4 animate-spin text-primary" />
             </div>
         );
@@ -41,8 +41,8 @@ export const UserButton = () => {
 
     return (
         <DropdownMenu modal={false}>
-            <DropdownMenuTrigger className="outline-none relative rounded-full" aria-label="Account menu" data-tour="account">
-                <Avatar className="size-10 hover:opacity-75 transition border border-border min-w-[40px] min-h-[40px] shadow-sm">
+            <DropdownMenuTrigger className="outline-hidden relative rounded-full" aria-label="Account menu" data-tour="account">
+                <Avatar className="size-10 hover:opacity-75 transition border border-border min-w-[40px] min-h-[40px] shadow-xs">
                     <AvatarFallback className="bg-primary/10 font-semibold text-primary flex items-center justify-center">
                         {avatarFallback}
                     </AvatarFallback>

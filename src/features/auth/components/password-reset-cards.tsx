@@ -12,9 +12,7 @@ import { Label } from "@/components/ui/label";
 import { clearPersistedCache } from "@/lib/query-cache";
 import { client } from "@/lib/rpc";
 import { useHydrated } from "@/hooks/use-hydrated";
-
-const errorOf = async (response: Response, fallback: string) =>
-    ((await response.json().catch(() => ({}))) as { error?: string }).error ?? fallback;
+import { errorMessage } from "@/lib/api-error";
 
 const Shell = ({ title, description, children }: { title: string; description: string; children: React.ReactNode }) => (
     <Card className="w-full max-w-md mx-auto border-0 shadow-2xl">
@@ -39,7 +37,7 @@ export const ForgotPasswordCard = () => {
         setError(null);
         try {
             const response = await client.api.auth["forgot-password"].$post({ json: { email } });
-            if (!response.ok) throw new Error(await errorOf(response, "Something went wrong. Try again."));
+            if (!response.ok) throw new Error(await errorMessage(response, "Something went wrong. Try again."));
             setMessage((await response.json()).data.message);
         } catch (e) {
             setError((e as Error).message);
@@ -98,7 +96,7 @@ export const ResetPasswordCard = ({ token }: { token: string | null }) => {
         setError(null);
         try {
             const response = await client.api.auth["reset-password"].$post({ json: { token, password } });
-            if (!response.ok) throw new Error(await errorOf(response, "Couldn't reset the password"));
+            if (!response.ok) throw new Error(await errorMessage(response, "Couldn't reset the password"));
             // Signed in as the account owner now: start from a clean cache
             clearPersistedCache();
             queryClient.clear();

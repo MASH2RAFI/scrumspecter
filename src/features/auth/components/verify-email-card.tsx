@@ -7,6 +7,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { client } from "@/lib/rpc";
+import { errorMessage } from "@/lib/api-error";
 
 // A button rather than verifying on load, so a mail scanner opening the link can't use it up
 export const VerifyEmailCard = ({ token }: { token: string | null }) => {
@@ -24,8 +25,8 @@ export const VerifyEmailCard = ({ token }: { token: string | null }) => {
             queryClient.invalidateQueries({ queryKey: ["email-verification"] });
             return;
         }
-        const body = await response?.json().catch(() => ({})) as { error?: string } | undefined;
-        setError(body?.error ?? "Couldn't verify the email. Try again.");
+        const fallback = "Couldn't verify the email. Try again.";
+        setError(response ? await errorMessage(response, fallback) : fallback);
         setState("idle");
     };
 

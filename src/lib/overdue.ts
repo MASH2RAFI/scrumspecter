@@ -4,14 +4,10 @@ import { and, eq, inArray, isNotNull, lt, sql } from "drizzle-orm";
 
 import { db } from "@/lib/db";
 import { members, tasks, users, workspaces } from "@/lib/db/schema";
-import { isValidTimeZone, localDate, zonedTimeToUtc } from "@/lib/time-zone";
+import { localDate, zonedTimeToUtc } from "@/lib/time-zone";
 import { resolvePreferences } from "@/features/auth/preferences";
-import { DEFAULT_DURATION_MINUTES } from "@/features/tasks/task-time";
+import { DEFAULT_DAY_END, DEFAULT_DURATION_MINUTES } from "@/features/tasks/task-time";
 import { TaskStatus } from "@/features/tasks/types";
-
-const DEFAULT_TIME_ZONE = "Asia/Dhaka";
-// Tasks with only a date end when the workspace's working day ends (as for reminders)
-export const DEFAULT_DAY_END = "18:00";
 
 // When a task ends: its time block's end, or the end of the working day on its due date, in the
 // assignee's time zone
@@ -53,8 +49,7 @@ export const moveOverdueToBacklog = async (now = new Date()) => {
 
     const ended = candidates
         .filter((task) => {
-            const zone = resolvePreferences(task.preferences).timeZone;
-            const end = taskEnd(task, isValidTimeZone(zone) ? zone : DEFAULT_TIME_ZONE, task.dayEnd);
+            const end = taskEnd(task, resolvePreferences(task.preferences).timeZone, task.dayEnd);
             return end !== null && end.getTime() <= now.getTime();
         })
         .map((task) => task.id);

@@ -2,7 +2,7 @@ import { useAppQuery } from "@/lib/use-app-query";
 import { useMutation, useQueryClient, type QueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 
-import { ApiError } from "@/lib/api-error";
+import { ApiError, errorMessage } from "@/lib/api-error";
 import { forgetOfflineCopy } from "@/lib/offline";
 import { stopPersistingCache } from "@/lib/query-cache";
 import { resumeVersionChecks, stopVersionChecks } from "@/features/workspaces/hooks/use-data-versions";
@@ -11,11 +11,10 @@ import type { PreferenceChanges, UserPreferences } from "@/features/auth/prefere
 
 // Throws the server's own message (e.g. "Current password is incorrect") so forms can show it
 const unwrap = async <T,>(response: Response): Promise<T> => {
-    const body = await response.json().catch(() => ({}));
     if (!response.ok) {
-        throw new ApiError((body as { error?: string }).error ?? "Something went wrong", response.status);
+        throw new ApiError(await errorMessage(response, "Something went wrong"), response.status);
     }
-    return (body as { data: T }).data;
+    return ((await response.json().catch(() => ({}))) as { data: T }).data;
 };
 
 export type AccountInfo = {

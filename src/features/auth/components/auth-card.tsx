@@ -14,7 +14,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { useHydrated } from "@/hooks/use-hydrated";
 
-const ACTIVE_TAB_CLASS_NAME = "rounded-full px-6 shadow-sm bg-gradient-to-r from-primary to-primary/90 hover:from-primary/90 hover:to-primary text-primary-foreground";
+const ACTIVE_TAB_CLASS_NAME = "rounded-full px-6 shadow-xs bg-linear-to-r/srgb from-primary to-primary/90 hover:from-primary/90 hover:to-primary text-primary-foreground";
 const INACTIVE_TAB_CLASS_NAME = "rounded-full px-6 hover:bg-muted/50 transition-all duration-200";
 
 const TABS = [
@@ -73,7 +73,7 @@ const GoogleSignIn = ({ next }: { next?: string | null }) => (
 );
 
 export const AuthCard = ({ active, title, description, children, footer, googleEnabled, error, next, notice }: AuthCardProps) => (
-    <Card className="w-full max-w-md mx-auto border-0 shadow-2xl bg-gradient-to-br from-background to-muted/20 backdrop-blur-sm">
+    <Card className="w-full max-w-md mx-auto border-0 shadow-2xl bg-linear-to-br/srgb from-background to-muted/20 backdrop-blur-xs">
         <CardHeader className="flex flex-col items-center justify-center text-center p-8 pb-6">
             <div className="flex justify-center gap-1 mb-6 p-1 bg-muted/30 rounded-full">
                 {TABS.map(({ href, label }) => (
@@ -90,7 +90,7 @@ export const AuthCard = ({ active, title, description, children, footer, googleE
                     </Button>
                 ))}
             </div>
-            <CardTitle className="text-3xl font-bold bg-gradient-to-r from-primary to-primary/70 bg-clip-text text-transparent">
+            <CardTitle className="text-3xl font-bold bg-linear-to-r/srgb from-primary to-primary/70 bg-clip-text text-transparent">
                 {title}
             </CardTitle>
             <p className="text-muted-foreground mt-2 text-sm">
@@ -157,7 +157,7 @@ interface AuthSubmitButtonProps {
 export const AuthSubmitButton = ({ isPending, label, pendingLabel }: AuthSubmitButtonProps) => {
     const hydrated = useHydrated();
     return (
-    <Button disabled={isPending || !hydrated} size="lg" className="w-full bg-gradient-to-r from-primary to-primary/90 hover:from-primary/90 hover:to-primary shadow-lg hover:shadow-xl transition-all duration-200">
+    <Button disabled={isPending || !hydrated} size="lg" className="w-full bg-linear-to-r/srgb from-primary to-primary/90 hover:from-primary/90 hover:to-primary shadow-lg hover:shadow-xl transition-all duration-200">
         {isPending ? pendingLabel : label}
     </Button>
     );

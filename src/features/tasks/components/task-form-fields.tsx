@@ -114,7 +114,7 @@ export const AssigneePicker = ({ value, onChange, options, disabled, triggerClas
                     </Button>
                 </FormControl>
             </PopoverTrigger>
-            <PopoverContent align="start" className="w-[--radix-popover-trigger-width] min-w-56 p-1">
+            <PopoverContent align="start" className="w-(--radix-popover-trigger-width) min-w-56 p-1">
                 <div role="listbox" aria-multiselectable="true" aria-label="Assignees" className="max-h-64 overflow-y-auto">
                     {options.map((member) => {
                         const checked = value.includes(member.id);
@@ -125,7 +125,7 @@ export const AssigneePicker = ({ value, onChange, options, disabled, triggerClas
                                 role="option"
                                 aria-selected={checked}
                                 onClick={() => toggle(member.id)}
-                                className="flex w-full items-center gap-2 rounded-sm px-2 py-1.5 text-left text-sm hover:bg-accent focus-visible:bg-accent focus-visible:outline-none"
+                                className="flex w-full items-center gap-2 rounded-sm px-2 py-1.5 text-left text-sm hover:bg-accent focus-visible:bg-accent focus-visible:outline-hidden"
                             >
                                 <MemberAvatar className="size-6" name={member.name} />
                                 <span className="flex-1 truncate">{member.name}</span>

@@ -48,7 +48,7 @@ export const Projects = () => {
                             className={cn(
                                 "flex items-center gap-2.5 p-2.5 rounded-md transition-colors cursor-pointer text-muted-foreground hover:text-primary hover:bg-accent overflow-hidden",
                                 SIDEBAR_ROW,
-                                isActive && "bg-primary/10 text-primary shadow-sm"
+                                isActive && "bg-primary/10 text-primary shadow-xs"
                             )}
                             >
                                 <ProjectAvatar name = {project.name} />

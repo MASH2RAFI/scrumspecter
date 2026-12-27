@@ -55,7 +55,7 @@ export const FilterChip = ({ pressed, onClick, count, children, label }: {
         onClick={onClick}
         className={cn(
             "inline-flex h-6 min-h-0 shrink-0 items-center gap-1 whitespace-nowrap rounded-full border px-2 text-xs font-medium leading-none transition-colors",
-            "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+            "focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring",
             pressed ? "border-primary bg-primary text-primary-foreground" : "border-border bg-muted/50 text-foreground hover:bg-accent",
         )}
     >
@@ -151,7 +151,7 @@ export const DataFilters = ({ base, hideProjectFilter, hideDateFilter, understoo
     return (
         <div className="rounded-lg border border-border/70 text-sm" data-testid="task-filters">
             <FilterRow label="Search">
-                <div className="relative min-w-[12rem] flex-1">
+                <div className="relative min-w-48 flex-1">
                     <SearchIcon className="pointer-events-none absolute left-2 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground" />
                     <Input
                         id="task-search"

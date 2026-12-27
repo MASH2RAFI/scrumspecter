@@ -24,7 +24,7 @@ export const DropBin = ({ ref, visible, over, label, className, ...props }: Drop
         data-testid="drop-bin"
         aria-hidden={!visible}
         className={cn(
-            "fixed right-3 top-1/2 z-50 flex h-[min(18rem,55vh)] w-24 -translate-y-1/2 flex-col items-center justify-center gap-2 rounded-card border-2 border-dashed px-2 text-center text-xs font-medium shadow-lift backdrop-blur transition-[opacity,background-color,border-color,color] duration-200 sm:right-6",
+            "fixed right-3 top-1/2 z-50 flex h-[min(18rem,55vh)] w-24 -translate-y-1/2 flex-col items-center justify-center gap-2 rounded-card border-2 border-dashed px-2 text-center text-xs font-medium shadow-lift backdrop-blur-sm transition-[opacity,background-color,border-color,color] duration-200 sm:right-6",
             visible ? "opacity-100" : "pointer-events-none opacity-0",
             over ? "border-destructive bg-destructive/15 text-destructive" : "border-border bg-card/95 text-muted-foreground",
             className,
@@ -34,6 +34,12 @@ export const DropBin = ({ ref, visible, over, label, className, ...props }: Drop
         {label}
     </div>
 );
+
+// For drags the bin can't receive as a drop target: is the pointer inside its box?
+export const isPointerOver = (element: HTMLElement | null, { clientX, clientY }: { clientX: number; clientY: number }) => {
+    const box = element?.getBoundingClientRect();
+    return Boolean(box && clientX >= box.left && clientX <= box.right && clientY >= box.top && clientY <= box.bottom);
+};
 
 const ITEM_TYPE = "application/x-scrumspecter-item";
 

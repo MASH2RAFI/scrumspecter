@@ -12,7 +12,9 @@ import { sessionMiddleware } from "@/lib/session-middleware";
 import { canEditWork, canRequestChanges } from "@/features/members/permissions";
 import { MemberRole } from "@/features/members/types";
 import { requireMember, requireRole } from "@/features/members/utils";
+import { toStartAt } from "@/features/tasks/schemas";
 import { TaskStatus } from "@/features/tasks/types";
+import { skipRoutineDays } from "@/lib/routines";
 
 import {
     createChangeRequestSchema,
@@ -136,10 +138,6 @@ export const notifyBulkRequests = (workspaceId: string, requesterId: string, fir
         dedupe: `change_request_bulk:${firstId}`,
         text: (name) => ({ title: `${name} sent ${total} task request${total === 1 ? "" : "s"}`, body: "Open to approve or decline" }),
     });
-
-// undefined = leave unchanged, null = clear, string = set
-const toStartAt = (startAt: string | null | undefined) =>
-    startAt === undefined ? undefined : startAt === null ? null : new Date(startAt);
 
 const app = new Hono()
     // Editors see every request in the workspace; everyone else sees their own
@@ -301,6 +299,12 @@ const app = new Hono()
                 }
                 if (request.kind === "update") {
                     const proposed = changes as z.infer<typeof proposedChangesSchema>;
+                    // Moving a routine task off its day: that day is not made again
+                    const { dueDate } = proposed;
+                    if (dueDate !== undefined) {
+                        const [before] = await tx.select().from(tasks).where(eq(tasks.id, request.taskId!));
+                        if (before && dueDate?.getTime() !== before.dueDate?.getTime()) await skipRoutineDays([before], tx);
+                    }
                     const updated = await tx.update(tasks).set({
                         ...proposed,
                         assigneeIds: proposed.assigneeIds ? Array.from(new Set(proposed.assigneeIds)) : undefined,
@@ -309,7 +313,7 @@ const app = new Hono()
                     if (updated.length === 0) tx.rollback();
                     return claimed;
                 }
-                await tx.delete(tasks).where(eq(tasks.id, request.taskId!));
+                await skipRoutineDays(await tx.delete(tasks).where(eq(tasks.id, request.taskId!)).returning(), tx);
                 // The row's link to the task was cleared by the delete
                 return { ...claimed, taskId: null };
             }).catch((error) => {

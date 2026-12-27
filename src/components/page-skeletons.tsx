@@ -249,7 +249,7 @@ export const DashboardSkeleton = () => {
                 </div>
             </div>
             <div className="w-full lg:pl-[76px]">
-                <div className="mx-auto max-w-screen-2xl">
+                <div className="mx-auto max-w-(--breakpoint-2xl)">
                     <div className="flex items-center justify-between gap-3 border-b border-border/50 px-4 py-3 sm:px-6">
                         <div className="flex items-center gap-3">
                             <Skeleton className="size-9 lg:hidden" />

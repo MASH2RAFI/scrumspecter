@@ -1,4 +1,5 @@
 import "server-only";
+import { addDays, ISO_DAY } from "@/lib/sprint-utils";
 
 import { randomUUID } from "crypto";
 
@@ -124,7 +125,6 @@ export const tokenize = (line: string): Token[] | string => {
     return tokens;
 };
 
-const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
 
 const DAY_NAMES: Record<string, number> = { mon: 1, tue: 2, wed: 3, thu: 4, fri: 5, sat: 6, sun: 7 };
@@ -139,17 +139,12 @@ const STATUSES: Record<string, TaskStatus> = {
 };
 
 const validDate = (value: string) => {
-    if (!DATE.test(value)) return false;
+    if (!ISO_DAY.test(value)) return false;
     const [year, month, day] = value.split("-").map(Number);
     // Date.UTC reads a year below 100 as 19xx, so 0026-05-01 would be stored as 1926: a typo, not a date
     if (year < 1970 || year > 2200) return false;
     const date = new Date(Date.UTC(year, month - 1, day));
     return date.getUTCMonth() === month - 1 && date.getUTCDate() === day;
-};
-
-const addDays = (date: string, days: number) => {
-    const [year, month, day] = date.split("-").map(Number);
-    return new Date(Date.UTC(year, month - 1, day + days)).toISOString().slice(0, 10);
 };
 
 // "90", "90m", "1.5h", "2h" -> minutes

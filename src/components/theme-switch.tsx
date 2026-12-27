@@ -28,7 +28,7 @@ export const ThemeSwitch = () => {
         >
             <span
                 aria-hidden
-                className="absolute inset-y-0.5 left-0.5 w-[calc((100%-4px)/3)] rounded-full bg-background shadow-sm ring-1 ring-border transition-transform duration-300 ease-in-out motion-reduce:transition-none"
+                className="absolute inset-y-0.5 left-0.5 w-[calc((100%-4px)/3)] rounded-full bg-background shadow-xs ring-1 ring-border transition-transform duration-300 ease-in-out motion-reduce:transition-none"
                 style={{ transform: `translateX(${index * 100}%)` }}
             />
             {OPTIONS.map(({ value, label, icon: Icon }, i) => (

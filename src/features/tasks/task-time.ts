@@ -1,5 +1,7 @@
 // Shared helpers for optional task time blocks (startAt + durationMinutes)
 
+// Tasks with only a date end when the working day ends, unless the workspace says otherwise
+export const DEFAULT_DAY_END = "18:00";
 export const DEFAULT_DURATION_MINUTES = 30;
 
 export const DURATION_CHIPS = [
@@ -62,12 +64,12 @@ export const taskTimeRange = (startAt: string, durationMinutes?: number | null) 
 // workspace's setting) on its due date; null without a date. The reminders use the same rule.
 export const taskEndAt = (
     task: { startAt?: string | null; durationMinutes?: number | null; dueDate?: string | null },
-    dayEnd: string | null | undefined = "18:00",
+    dayEnd: string | null | undefined = DEFAULT_DAY_END,
 ) => {
     if (task.startAt) return taskTimeRange(task.startAt, task.durationMinutes).end;
     if (!task.dueDate) return null;
     const due = new Date(task.dueDate);
-    const [hours, minutes] = (dayEnd || "18:00").split(":").map(Number);
+    const [hours, minutes] = (dayEnd || DEFAULT_DAY_END).split(":").map(Number);
     return new Date(due.getFullYear(), due.getMonth(), due.getDate(), hours, minutes);
 };
 

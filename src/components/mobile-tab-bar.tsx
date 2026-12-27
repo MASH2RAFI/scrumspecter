@@ -27,7 +27,7 @@ export const MobileTabBar = () => {
     return (
         <nav
             aria-label="Main pages"
-            className="fixed inset-x-0 bottom-0 z-40 border-t border-border/70 bg-panel/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden"
+            className="fixed inset-x-0 bottom-0 z-40 border-t border-border/70 bg-panel/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-sm md:hidden"
         >
             <ul className="grid grid-cols-4">
                 {tabs.map(({ label, href, icon: Icon }) => {

@@ -16,7 +16,7 @@ import { useEditProjectModal } from "@/features/projects/hooks/use-edit-project-
 import { useWorkspaceId } from "@/features/workspaces/hooks/use-workspace-id";
 import { useRedirectOnAccessError } from "@/hooks/use-redirect-on-access-error";
 import { isAccessError } from "@/lib/api-error";
-import { formatDateDDMMYYYY } from "@/lib/sprint-utils";
+import { formatDateDDMMYYYY, getSprintSummary } from "@/lib/sprint-utils";
 
 interface InfoCardProps {
     icon: LucideIcon;
@@ -121,19 +121,27 @@ export const ProjectIdClient = () => {
                     )}
                 </InfoCard>
 
-                <InfoCard icon={CalendarIcon} title="Current Sprint">
-                    <div className="space-y-2">
-                        <InfoRow label="Start Date">
-                            <InfoValue>{formatDateDDMMYYYY(project.currentSprintStartDate)}</InfoValue>
-                        </InfoRow>
-                        <InfoRow label="End Date">
-                            <InfoValue>{formatDateDDMMYYYY(project.currentSprintEndDate)}</InfoValue>
-                        </InfoRow>
-                    </div>
-                    <InfoFooter icon={ClockIcon}>
-                        {Math.ceil((new Date(project.currentSprintEndDate).getTime() - new Date().getTime()) / (1000 * 60 * 60 * 24))} days remaining
-                    </InfoFooter>
-                </InfoCard>
+                {(project.currentSprintStartDate || project.currentSprintEndDate) && (
+                    <InfoCard icon={CalendarIcon} title="Current Sprint">
+                        <div className="space-y-2">
+                            {project.currentSprintStartDate && (
+                                <InfoRow label="Start Date">
+                                    <InfoValue>{formatDateDDMMYYYY(project.currentSprintStartDate)}</InfoValue>
+                                </InfoRow>
+                            )}
+                            {project.currentSprintEndDate && (
+                                <InfoRow label="End Date">
+                                    <InfoValue>{formatDateDDMMYYYY(project.currentSprintEndDate)}</InfoValue>
+                                </InfoRow>
+                            )}
+                        </div>
+                        {project.currentSprintStartDate && project.currentSprintEndDate && (
+                            <InfoFooter icon={ClockIcon}>
+                                {getSprintSummary(project.currentSprintStartDate, project.currentSprintEndDate)}
+                            </InfoFooter>
+                        )}
+                    </InfoCard>
+                )}
 
                 <InfoCard icon={BarChart3Icon} title="Project Stats">
                     <InfoRow label="Created">

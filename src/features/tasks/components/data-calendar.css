@@ -1,3 +1,5 @@
+@reference "../../../app/globals.css";
+
 /* Jira-like calendar: flat cells, thin borders, issue cards (issue-card.tsx) as events.
    Builds on react-big-calendar's own stylesheet, imported before this file. */
 
@@ -97,7 +99,7 @@
 /* Month events: one issue card per row, "+N more" when the day is full */
 .calendar-container .rbc-month-view .rbc-event,
 .calendar-container .rbc-month-view .rbc-event.rbc-selected {
-    @apply bg-transparent p-0 shadow-none outline-none;
+    @apply bg-transparent p-0 shadow-none outline-hidden;
     border: none;
 }
 

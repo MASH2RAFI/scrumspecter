@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { ISO_DAY } from "@/lib/sprint-utils";
 
 import { isoDay, MAX_TITLE, MAX_WORKSPACE_NAME } from "@/lib/limits";
 
@@ -23,11 +24,9 @@ export const updateWorkspaceSchema = z.object({
     { message: "The day has to end after it starts", path: ["workDayEnd"] },
 );
 
-const YYYY_MM_DD = /^\d{4}-\d{2}-\d{2}$/;
-
 export const holidayRangeSchema = z.object({
-    from: z.string().regex(YYYY_MM_DD),
-    to: z.string().regex(YYYY_MM_DD),
+    from: z.string().regex(ISO_DAY),
+    to: z.string().regex(ISO_DAY),
     includeHidden: z.enum(["true", "false"]).optional(),
 }).refine(({ from, to }) => from <= to && Number(to.slice(0, 4)) - Number(from.slice(0, 4)) <= 1, "Range must be within two years");
 

@@ -22,13 +22,13 @@ const StandloneLayout = ({ children }: StandloneLayoutProps) => {
         <main className="bg-background min-h-screen">
             {/* Decorative network only on the public pages, never behind working UI */}
             {isPublicPage && <NeuralBackground />}
-            <div className="mx-auto max-w-screen-2xl p-4">
+            <div className="mx-auto max-w-(--breakpoint-2xl) p-4">
 
                 <nav className="flex justify-between items-center h-[73px]">
                     {!isPublicPage ? (
                         <>
                             <Link href="/">
-                                <ThemeLogo height={50} width={100} />
+                                <ThemeLogo height={50} />
                             </Link>
                             {/* Both read browser-only state (theme, the cached signed-in user), so they're
                                 drawn after hydration; the placeholder keeps the header from shifting */}
@@ -42,7 +42,7 @@ const StandloneLayout = ({ children }: StandloneLayoutProps) => {
                     ) : (
                         <>
                             <Link href="/about">
-                                <ThemeLogo height={50} width={100} />
+                                <ThemeLogo height={50} />
                             </Link>
                             <div className="flex items-center gap-2">
                                 <Button asChild variant="outline">

@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { useAppQuery } from "@/lib/use-app-query";
 import { client } from "@/lib/rpc";
+import { errorMessage } from "@/lib/api-error";
 
 // Shown to accounts whose email isn't verified yet (a soft gate: the app still works)
 export const EmailVerificationNote = () => {
@@ -26,8 +27,7 @@ export const EmailVerificationNote = () => {
         setPending(true);
         try {
             const response = await client.api.auth["email-verification"].resend.$post();
-            const body = await response.json().catch(() => ({})) as { error?: string };
-            if (!response.ok) throw new Error(body.error ?? "Couldn't send the email");
+            if (!response.ok) throw new Error(await errorMessage(response, "Couldn't send the email"));
             toast.success("Verification email sent");
         } catch (e) {
             toast.error((e as Error).message);

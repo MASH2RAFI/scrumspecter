@@ -1,12 +1,12 @@
 import { zValidator } from "@hono/zod-validator";
 import { Hono } from "hono";
 import { deleteCookie, getCookie, setCookie } from "hono/cookie";
-import { createHash, randomBytes } from "crypto";
+import { randomBytes } from "crypto";
 import { and, eq, gt, isNull, sql } from "drizzle-orm";
 import { after } from "next/server";
 import { z } from "zod";
 import { sessionMiddleware } from "@/lib/session-middleware";
-import { createSession, deleteSession, deviceFromHeaders, forgetCachedSessions, getUserFromToken, hashPassword, mergePreferences, SECURE_COOKIES, SESSION_COOKIE_OPTIONS, sessionIdFromToken, verifyPassword } from "@/lib/auth";
+import { createSession, deleteSession, deviceFromHeaders, forgetCachedSessions, getUserFromToken, hashPassword, hashToken, mergePreferences, SECURE_COOKIES, SESSION_COOKIE_OPTIONS, sessionIdFromToken, verifyPassword } from "@/lib/auth";
 import { sendEmail } from "@/lib/email";
 import { attemptKeys, clearFailures, reserveAttempt, resetRequestKeys, succeeded, tooManyAttempts } from "@/lib/login-limit";
 import { PENDING_GOOGLE_COOKIE, PENDING_GOOGLE_MAX_AGE, readPendingLink, signPendingLink } from "@/lib/pending-google-link";
@@ -45,7 +45,6 @@ const GOOGLE_NEXT_COOKIE = "google-oauth-next";
 
 const RESET_TOKEN_MINUTES = 30;
 const VERIFY_TOKEN_HOURS = 48;
-const hashToken = (token: string) => createHash("sha256").update(token).digest("hex");
 const appOrigin = (url: string) => process.env.NEXT_PUBLIC_APP_URL || new URL(url).origin;
 
 // Emails a single-use "verify your email" link. Never throws: a mail outage mustn't fail sign-up.

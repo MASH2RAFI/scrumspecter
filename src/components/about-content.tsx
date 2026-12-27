@@ -250,8 +250,8 @@ const SectionSeparator = () => (
     </div>
 );
 
-const GRADIENT_TEXT = "bg-gradient-to-r from-primary to-primary/70 bg-clip-text text-transparent";
-const ICON_TILE = "bg-gradient-to-r from-primary/10 to-primary/5 group-hover:from-primary/20 group-hover:to-primary/10 transition-all duration-300";
+const GRADIENT_TEXT = "bg-linear-to-r/srgb from-primary to-primary/70 bg-clip-text text-transparent";
+const ICON_TILE = "bg-linear-to-r/srgb from-primary/10 to-primary/5 group-hover:from-primary/20 group-hover:to-primary/10 transition-all duration-300";
 
 // Large gradient section heading (features, how-to, stats, tech stack)
 const FeaturedHeader = ({ title, description }: { title: string; description: string }) => (
@@ -282,11 +282,11 @@ export const AboutContent = () => {
     return (
         <div className="w-full max-w-5xl space-y-12">
             {/* Hero Section */}
-            <Card className="border-0 shadow-2xl bg-gradient-to-br from-background via-background to-primary/5 backdrop-blur-sm relative overflow-hidden">
-                <div className="absolute inset-0 bg-gradient-to-r from-primary/5 via-transparent to-primary/10"></div>
+            <Card className="border-0 shadow-2xl bg-linear-to-br/srgb from-background via-background to-primary/5 backdrop-blur-xs relative overflow-hidden">
+                <div className="absolute inset-0 bg-linear-to-r/srgb from-primary/5 via-transparent to-primary/10"></div>
                 <CardHeader className="text-center p-12 relative z-10">
                     <div className="mb-6">
-                        <div className="inline-flex items-center justify-center w-20 h-20 rounded-full bg-gradient-to-r from-primary to-primary/70 mb-6 shadow-lg">
+                        <div className="inline-flex items-center justify-center w-20 h-20 rounded-full bg-linear-to-r/srgb from-primary to-primary/70 mb-6 shadow-lg">
                             <div className="w-10 h-8 flex items-center justify-center">
                                 <LogoMark width={40} height={32} />
                             </div>
@@ -299,7 +299,7 @@ export const AboutContent = () => {
                         </Badge>
                     </div>
                     {/* The page's one h1 (CardTitle is a div) */}
-                    <h1 className="text-[min(7.5vw,2.25rem)] sm:text-5xl font-bold leading-tight tracking-tight text-foreground mb-6">
+                    <h1 className="text-[min(7.5vw,2.25rem)] sm:text-5xl font-bold leading-tight sm:leading-none tracking-tight text-foreground mb-6">
                         <HeadingReveal>Welcome to ScrumSpecter</HeadingReveal>
                     </h1>
                     <CardDescription className="text-xl text-muted-foreground max-w-3xl mx-auto leading-relaxed mb-8">
@@ -320,7 +320,7 @@ export const AboutContent = () => {
             <SectionSeparator />
 
             {/* Features Section */}
-            <Card className="border-0 shadow-xl bg-gradient-to-br from-background to-muted/10">
+            <Card className="border-0 shadow-xl bg-linear-to-br/srgb from-background to-muted/10">
                 <FeaturedHeader
                     title="Key Features"
                     description="Everything you need to manage projects and track team performance"
@@ -397,16 +397,16 @@ export const AboutContent = () => {
             <SectionSeparator />
 
             {/* Instructions Section */}
-            <Card className="border-0 shadow-xl bg-gradient-to-br from-background to-muted/10">
+            <Card className="border-0 shadow-xl bg-linear-to-br/srgb from-background to-muted/10">
                 <FeaturedHeader
                     title="How to Use ScrumSpecter"
                     description="Step-by-step guide to get the most out of your project management experience"
                 />
                 <CardContent className="p-10 pt-0 space-y-10">
                     {STEPS.map((step, index) => (
-                        <div key={step.title} className="group space-y-6 p-6 rounded-2xl bg-gradient-to-r from-primary/5 to-transparent border border-primary/10 hover:border-primary/20 transition-all duration-300">
+                        <div key={step.title} className="group space-y-6 p-6 rounded-2xl bg-linear-to-r/srgb from-primary/5 to-transparent border border-primary/10 hover:border-primary/20 transition-all duration-300">
                             <div className="flex items-center gap-4">
-                                <div className="flex items-center justify-center w-12 h-12 rounded-2xl bg-gradient-to-r from-primary to-primary/80 text-primary-foreground font-bold text-lg shadow-lg">
+                                <div className="flex items-center justify-center w-12 h-12 rounded-2xl bg-linear-to-r/srgb from-primary to-primary/80 text-primary-foreground font-bold text-lg shadow-lg">
                                     {index + 1}
                                 </div>
                                 <h3 className="text-2xl font-bold group-hover:text-primary transition-colors duration-300">{step.title}</h3>
@@ -414,7 +414,7 @@ export const AboutContent = () => {
                             <div className="ml-16 space-y-4">
                                 {step.items.map(({ icon: Icon, bg, color, label, text }) => (
                                     <div key={text} className="flex items-start gap-3">
-                                        <div className={cn("flex items-center justify-center w-6 h-6 rounded-full mt-1 flex-shrink-0", bg)}>
+                                        <div className={cn("flex items-center justify-center w-6 h-6 rounded-full mt-1 shrink-0", bg)}>
                                             <Icon className={cn("h-3 w-3", color)} />
                                         </div>
                                         <p className="text-muted-foreground leading-relaxed">
@@ -459,7 +459,7 @@ export const AboutContent = () => {
             <SectionSeparator />
 
             {/* Roles Section */}
-            <Card className="border-0 shadow-xl bg-gradient-to-r from-primary/5 via-background to-primary/5">
+            <Card className="border-0 shadow-xl bg-linear-to-r/srgb from-primary/5 via-background to-primary/5">
                 <FeaturedHeader
                     title="A Role for Everyone"
                     description="Each member gets exactly the access their work needs"
@@ -484,7 +484,7 @@ export const AboutContent = () => {
             <SectionSeparator />
 
             {/* Technology Stack Section */}
-            <Card className="border-0 shadow-xl bg-gradient-to-br from-background to-muted/10">
+            <Card className="border-0 shadow-xl bg-linear-to-br/srgb from-background to-muted/10">
                 <FeaturedHeader
                     title="Built with Modern Technology"
                     description="Powered by cutting-edge technologies for optimal performance and reliability"
@@ -508,10 +508,10 @@ export const AboutContent = () => {
             <SectionSeparator />
 
             {/* Getting Started Section */}
-            <Card className="border-0 shadow-2xl bg-gradient-to-br from-primary/10 via-background to-primary/5">
+            <Card className="border-0 shadow-2xl bg-linear-to-br/srgb from-primary/10 via-background to-primary/5">
                 <CardHeader className="p-12 text-center">
                     <div className="mb-6">
-                        <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-gradient-to-r from-primary to-primary/80 mb-6">
+                        <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-linear-to-r/srgb from-primary to-primary/80 mb-6">
                             <ArrowRightIcon className="h-8 w-8 text-primary-foreground" />
                         </div>
                     </div>
@@ -523,7 +523,7 @@ export const AboutContent = () => {
                     </CardDescription>
                 </CardHeader>
                 <CardContent className="p-12 pt-0 flex flex-col sm:flex-row gap-6 justify-center">
-                    <Button asChild size="lg" className="w-full sm:w-auto bg-gradient-to-r from-primary to-primary/90 hover:from-primary/90 hover:to-primary shadow-lg hover:shadow-xl transition-all duration-200 text-lg px-8 py-6">
+                    <Button asChild size="lg" className="w-full sm:w-auto bg-linear-to-r/srgb from-primary to-primary/90 hover:from-primary/90 hover:to-primary shadow-lg hover:shadow-xl transition-all duration-200 text-lg px-8 py-6">
                         <Link href="/sign-up">
                             Create Account
                             <ArrowRightIcon className="ml-2 h-5 w-5" />
@@ -540,7 +540,7 @@ export const AboutContent = () => {
             {/* Footer */}
             <div className="text-center py-12 space-y-4">
                 <div className="flex justify-center items-center gap-2 mb-4">
-                    <div className="w-8 h-8 rounded-lg bg-gradient-to-r from-primary to-primary/70 flex items-center justify-center">
+                    <div className="w-8 h-8 rounded-lg bg-linear-to-r/srgb from-primary to-primary/70 flex items-center justify-center">
                         <LogoMark width={20} height={16} />
                     </div>
                     <span className={cn("text-xl font-bold", GRADIENT_TEXT)}>
