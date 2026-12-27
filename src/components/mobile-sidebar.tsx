@@ -23,6 +23,8 @@ export const MobileSidebar = () => {
         <Sheet modal={false} open={isOpen} onOpenChange={setIsOpen}>
             <SheetTrigger asChild>
                 <Button
+                    // Moving between pages works with no connection (offline-support.tsx)
+                    data-offline-ok
                     variant="ghost"
                     size="sm"
                     className="lg:hidden p-2 h-9 w-9 hover:bg-muted/50 transition-colors"
